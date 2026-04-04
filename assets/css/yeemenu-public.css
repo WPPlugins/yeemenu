@@ -1,0 +1,3634 @@
+/**
+ * YeeMenu Public CSS
+ */
+:root {
+    --yeemenu-secondary-color: #2271b1;
+}
+
+.yeemenu-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: inherit;
+}
+
+.yeemenu-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    color: #1d2327;
+    padding: 0;
+}
+
+/* Header */
+.yeemenu-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.yeemenu-search {
+    position: relative;
+    flex: 1;
+}
+
+.yeemenu-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 20px;
+}
+
+.yeemenu-container .yeemenu-search-input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    background: #ffffff;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    box-sizing: border-box;
+}
+
+.yeemenu-search-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px #2271b1;
+}
+
+/* Sections */
+.yeemenu-section {
+    margin-top: 32px;
+}
+
+.yeemenu-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.yeemenu-section-title {
+    font-weight: bold;
+    font-size: 18px;
+    margin: 0;
+}
+
+.yeemenu-view-all,
+.yeemenu-sort-btn {
+    color: #2271b1;
+    font-size: 14px;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+}
+
+.yeemenu-sort-icon {
+    font-size: 14px;
+}
+
+/* Categories List */
+.yeemenu-categories-list {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Firefox */
+    -ms-overflow-style: none;
+    /* Internet Explorer 10+ */
+    padding-bottom: 8px;
+}
+
+.yeemenu-categories-list::-webkit-scrollbar {
+    display: none;
+    /* Safari and Chrome */
+}
+
+.yeemenu-category-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.yeemenu-category-icon {
+    width: 64px;
+    height: 64px;
+    background: #ffffff;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.yeemenu-category-icon.yeemenu-category-active {
+    background: #2271b1;
+    box-shadow: 0 4px 6px -1px rgba(34, 113, 177, 0.2), 0 2px 4px -1px rgba(34, 113, 177, 0.1);
+}
+
+.yeemenu-category-icon.yeemenu-category-active .material-icons-outlined {
+    color: #ffffff;
+    font-size: 30px;
+}
+
+.yeemenu-category-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.yeemenu-category-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.yeemenu-category-icon.yeemenu-category-active+.yeemenu-category-name {
+    font-weight: 600;
+    color: #1d2327;
+}
+
+/* Products Grid */
+.yeemenu-products-grid {
+    display: grid;
+    /* Default to mobile column count */
+    grid-template-columns: repeat(var(--yeemenu-cols-mobile, 2), 1fr);
+    gap: 16px;
+}
+
+@media (min-width: 768px) {
+    .yeemenu-products-grid {
+        grid-template-columns: repeat(var(--yeemenu-cols-tablet, 3), 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .yeemenu-products-grid {
+        grid-template-columns: repeat(var(--yeemenu-cols-desktop, 4), 1fr);
+    }
+}
+
+.yeemenu-product-card {
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #f1f5f9;
+}
+
+.yeemenu-product-image-wrap {
+    position: relative;
+    height: 128px;
+    overflow: hidden;
+}
+
+.yeemenu-product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.yeemenu-sale-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    background: #ef4444;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+    z-index: 5;
+}
+
+.yeemenu-sale-badge .material-icons-outlined {
+    font-size: 18px;
+    color: #fff;
+}
+
+/* View Toggle */
+.yeemenu-view-toggle {
+    display: flex;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 2px;
+}
+
+.yeemenu-view-btn {
+    background: transparent;
+    border: none;
+    padding: 6px;
+    border-radius: 6px;
+    color: #94a3b8;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.yeemenu-view-btn.active {
+    background: #ffffff;
+    color: #2271b1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.yeemenu-view-btn .material-icons-outlined {
+    font-size: 20px;
+}
+
+/* List View Modifier */
+.yeemenu-products-grid.yeemenu-products-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.yeemenu-products-grid.yeemenu-products-list .yeemenu-product-card {
+    flex-direction: row;
+    height: 120px;
+}
+
+.yeemenu-products-grid.yeemenu-products-list .yeemenu-product-image-wrap {
+    width: 120px;
+    height: 100%;
+    flex: 0 0 120px;
+}
+
+.yeemenu-products-grid.yeemenu-products-list .yeemenu-product-info {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.yeemenu-products-grid.yeemenu-products-list .yeemenu-product-badge {
+    top: 12px;
+    right: 16px;
+}
+
+.yeemenu-products-grid.yeemenu-products-list .yeemenu-product-footer {
+    margin-top: auto;
+}
+
+.yeemenu-product-info {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.yeemenu-product-badge {
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: inline-block;
+}
+
+.yeemenu-badge-primary {
+    color: #2271b1;
+}
+
+.yeemenu-product-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 2px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: #1e293b;
+    min-height: 15px;
+}
+
+.yeemenu-product-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 0 0 12px 0;
+}
+
+.yeemenu-product-footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.yeemenu-product-price {
+    color: #2271b1;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.yeemenu-product-add-btn {
+    width: 32px;
+    height: 32px;
+    background: #2271b1;
+    color: #ffffff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    box-shadow: 0 4px 6px -1px rgba(34, 113, 177, 0.3);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.yeemenu-product-add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgba(34, 113, 177, 0.4);
+}
+
+.yeemenu-product-add-btn .material-icons-outlined {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+/* Loading state */
+.yeemenu-product-add-btn.yeemenu-btn-loading {
+    opacity: 0.8;
+}
+
+.yeemenu-product-add-btn.yeemenu-btn-loading .material-icons-outlined {
+    animation: yeemenu-spin 1s linear infinite;
+}
+
+@keyframes yeemenu-spin {
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* Success state */
+.yeemenu-product-add-btn.yeemenu-add-success {
+    background: #46b450;
+    /* Green success color */
+    box-shadow: 0 4px 6px -1px rgba(70, 180, 80, 0.3);
+    transform: scale(1.1);
+}
+
+.yeemenu-product-add-btn.yeemenu-add-success .material-icons-outlined {
+    animation: yeemenu-pop 0.3s ease forwards;
+}
+
+@keyframes yeemenu-pop {
+    0% {
+        transform: scale(0.5);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Hide WooCommerce native 'View cart' link appended dynamically */
+.yeemenu-product-footer .added_to_cart.wc-forward {
+    display: none !important;
+}
+
+.yeemenu-out-of-stock {
+    width: auto;
+    padding: 0 10px;
+    background: #e2e8f0;
+    color: #64748b;
+    box-shadow: none;
+    cursor: not-allowed;
+    color: #ffffff;
+}
+
+.yeemenu-btn-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.yeemenu-select-options {
+    background: #f59e0b;
+    box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3);
+}
+
+/* Original list grid styling */
+.yeemenu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 24px;
+}
+
+.yeemenu-item {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.yeemenu-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.yeemenu-item-image img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.yeemenu-item-content {
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.yeemenu-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.yeemenu-item-title {
+    margin: 0 !important;
+    font-size: 18px !important;
+    font-weight: 600;
+}
+
+.yeemenu-item-price {
+    font-weight: bold;
+    color: #d9534f;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.yeemenu-item-description {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+    flex-grow: 1;
+}
+
+.yeemenu-item-description p {
+    margin: 0 0 10px 0;
+}
+
+.yeemenu-item-actions {
+    margin-top: auto;
+}
+
+.yeemenu-add-to-cart {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #333;
+    color: #fff;
+    padding: 10px;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.yeemenu-add-to-cart:hover {
+    background: #555;
+    color: #fff;
+}
+
+/* 2-Column Desktop Layout & Sticky Categories */
+.yeemenu-body-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Categories Sticky Bar */
+.yeemenu-categories-section {
+    position: sticky;
+    position: -webkit-sticky;
+    top: 0;
+    z-index: 100;
+    background: #ffffff;
+    padding-top: 16px;
+    margin-top: -16px;
+    /* Offset padding */
+    border-bottom: 1px solid #e2e8f0;
+    /* Padding bottom handled by yeemenu-categories-list */
+}
+
+/* WP Admin Bar Offset */
+.admin-bar .yeemenu-categories-section {
+    top: 32px;
+}
+
+@media screen and (max-width: 782px) {
+    .admin-bar .yeemenu-categories-section {
+        top: 46px;
+    }
+}
+
+.yeemenu-desktop-sidebar {
+    display: none;
+    /* Hidden on mobile */
+}
+
+@media (min-width: 1024px) {
+    .yeemenu-body-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 32px;
+    }
+
+    .yeemenu-main-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Cart Widget Sticky Sidebar */
+    .yeemenu-desktop-sidebar {
+        display: block;
+        flex: 0 0 320px;
+        position: sticky;
+        top: 24px;
+        height: max-content;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+    }
+
+    .yeemenu-sidebar-cart .wc-block-components-order-summary-item,
+    .yeemenu-sidebar-cart .yeemnu-block {
+        padding: 16px !important;
+    }
+
+    .yeemenu-sidebar-cart .yeemnu-block {
+        border-top: 1px solid hsla(0, 0%, 7%, .11);
+    }
+
+    .yeemenu-container .wc-block-components-panel__button {
+        cursor: pointer;
+    }
+
+    .yeemenu-sidebar-cart-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 16px 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Native WooCommerce Mini Cart Styling wrapper */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart {
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* Row layout matching Order Summary mockup */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart-item {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid #f1f5f9;
+        position: relative;
+    }
+
+    /* Remove button placed bottom-right */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart-item .remove_from_cart_button {
+        position: absolute;
+        bottom: 16px;
+        right: 0;
+        top: auto;
+        background: transparent;
+        color: #94a3b8;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        text-decoration: none;
+        transition: all 0.2s;
+        z-index: 2;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart-item .remove_from_cart_button:hover {
+        color: #ef4444;
+        background: #fee2e2;
+    }
+
+    /* Image Wrapper */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-image-wrapper {
+        position: relative;
+        flex-shrink: 0;
+        width: 64px;
+        height: 64px;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-image-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 4px;
+        /* Slightly sharper corners */
+        background: #f1f5f9;
+        margin: 0;
+        display: block;
+    }
+
+    /* Floating Quantity Badge */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-qty-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        font-size: 12px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        z-index: 10;
+        box-sizing: border-box;
+    }
+
+    /* Info Column */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-info {
+        flex-grow: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: #1e293b;
+        text-decoration: none;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* Single Price */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-price,
+    .yeemenu-sidebar-cart .yeemenu-cart-item-price .amount {
+        font-size: 14px;
+        color: #475569;
+        font-weight: 400;
+        margin: 0;
+    }
+
+    /* Meta text (e.g. Size: Large) */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta {
+        font-size: 14px;
+        color: #475569;
+        margin-top: 2px;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dl,
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dt,
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dd,
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta p {
+        margin: 0;
+        padding: 0;
+        display: inline;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dt {
+        font-weight: 400;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dd {
+        margin-right: 8px;
+    }
+
+    .yeemenu-sidebar-cart .yeemenu-cart-item-meta dd p {
+        display: inline;
+    }
+
+    /* Total Column */
+    .yeemenu-sidebar-cart .yeemenu-cart-item-total {
+        flex-shrink: 0;
+        font-size: 15px;
+        font-weight: 400;
+        color: #1e293b;
+        text-align: right;
+    }
+
+    /* Custom Input +/- (If present via external plugin logic) */
+    .yeemenu-sidebar-cart .ex-hidden {
+        margin-top: 8px;
+    }
+
+    /* Subtotal & Buttons Section */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 0;
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 16px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .yeemenu-cart-total-wrapper {
+        padding: 16px;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: all 0.2s;
+    }
+
+    /* View Cart Button */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .button:not(.checkout) {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .button:not(.checkout):hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    /* Checkout Button */
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .checkout {
+        background: var(--yeemenu-main-color);
+        color: #ffffff;
+    }
+
+    .yeemenu-sidebar-cart .woocommerce-mini-cart__buttons .checkout:hover {
+        opacity: 0.8;
+    }
+}
+
+/* Quick View Modal styling */
+.yeemenu-quickview-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    z-index: 10000;
+    backdrop-filter: blur(4px);
+}
+
+.yeemenu-quickview-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 800px;
+    background: #ffffff;
+    border-radius: 16px;
+    z-index: 10001;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.yeemenu-quickview-content {
+    position: relative;
+    padding: 32px;
+    overflow-y: auto;
+}
+
+.yeemenu-quickview-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #f1f5f9;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #64748b;
+    transition: all 0.2s ease;
+    z-index: 10;
+}
+
+.yeemenu-quickview-close:hover {
+    background: #e2e8f0;
+    color: #ef4444;
+}
+
+.yeemenu-quickview-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+@media (min-width: 768px) {
+    .yeemenu-quickview-layout {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .yeemenu-quickview-image {
+        flex: 0 0 40%;
+    }
+
+    .yeemenu-quickview-details {
+        flex: 1;
+    }
+}
+
+.yeemenu-quickview-image img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.yeemenu-quickview-details .product_title {
+    margin: 0 0 12px 0;
+    font-size: 24px;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.yeemenu-quickview-details .price {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--yeemenu-main-color);
+    margin-bottom: 16px;
+}
+
+.yeemenu-quickview-details .woocommerce-product-details__short-description {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+/* Custom Variable Radios & Actions */
+.yeemenu-variation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.yeemenu-addon-option-frontend-wrapper {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+}
+
+.yeemenu-addon-sizes-list-frontend {
+    padding: 0px 16px 16px 0px;
+}
+
+.yeemenu-radio-label {
+    display: block;
+    cursor: pointer;
+    position: relative;
+    padding: 12px 16px;
+    transition: all 0.2s ease;
+    background: #ffffff;
+    border-radius: 13px;
+}
+
+.yeemenu-radio-label:hover:not(.yeemenu-out-of-stock) {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.yeemenu-radio-label.yeemenu-out-of-stock {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f1f5f9;
+}
+
+.yeemenu-radio-label input[type="radio"],
+.yeemenu-radio-label input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.yeemenu-radio-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.yeemenu-radio-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.yeemenu-radio-custom,
+.yeemenu-checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.yeemenu-radio-label input[type="radio"]:checked~.yeemenu-radio-content .yeemenu-radio-custom {
+    border-color: var(--yeemenu-main-color);
+}
+
+.yeemenu-radio-label input[type="radio"]:checked~.yeemenu-radio-content .yeemenu-radio-custom::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: var(--yeemenu-main-color);
+    border-radius: 50%;
+}
+
+.yeemenu-radio-label input[type="radio"]:checked~.yeemenu-radio-content .yeemenu-radio-text {
+    font-weight: 700;
+}
+
+/* Fallback for label selected state using :has() if supported */
+/* .yeemenu-radio-label:has(input[type="radio"]:checked),
+.yeemenu-radio-label.active {
+    border-color: var(--yeemenu-main-color);
+     background: var(--yeemenu-main-color-alpha);
+} */
+.yeemenu-addon-sizes-frontend {
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 5px;
+}
+
+.yeemenu-addon-sizes-frontend {
+    display: none;
+    margin-left: 20px;
+    margin-top: 10px;
+}
+
+.yeemenu-addon-sizes-list-frontend .yeemenu-size-label-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 5px 0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.yeemenu-container dd {
+    margin-left: 15px;
+}
+
+.yeemenu-size-box {
+    color: var(--yeemenu-main-color);
+    font-weight: 600;
+}
+
+.yeemenu-addon-sizes-list-frontend .yeemenu-radio-custom,
+.yeemenu-addon-sizes-list-frontend .yeemenu-checkbox-custom {
+    width: 15px;
+    height: 15px;
+}
+
+.yeemenu-addon-sizes-list-frontend .yeemenu-radio-text {
+    font-size: 13px;
+}
+
+/* Hide native radio input for sizes */
+.yeemenu-size-label-inner input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Rely on shared .yeemenu-radio-label selector for icons */
+.yeemenu-radio-custom {
+    border-radius: 50%;
+}
+
+.yeemenu-radio-label input[type="radio"]:checked~.yeemenu-radio-content .yeemenu-radio-custom {
+    border-color: var(--yeemenu-main-color);
+}
+
+.yeemenu-radio-label input[type="radio"]:checked~.yeemenu-radio-content .yeemenu-radio-custom::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: var(--yeemenu-main-color);
+    border-radius: 50%;
+}
+
+.yeemenu-addon-sizes-list-frontend-inner {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* --- 3. Style riêng cho Checkbox (Hình vuông + Dấu tích) --- */
+.yeemenu-checkbox-custom {
+    border-radius: 4px;
+    /* Hình vuông bo góc */
+}
+
+/* Khi checkbox được chọn: Đổi màu nền xanh luôn cho chuyên nghiệp */
+.yeemenu-checkbox-label input[type="checkbox"]:checked~.yeemenu-radio-content .yeemenu-checkbox-custom {
+    border-color: var(--yeemenu-main-color);
+    background: var(--yeemenu-main-color);
+}
+
+/* Vẽ dấu tích màu trắng */
+.yeemenu-checkbox-label input[type="checkbox"]:checked~.yeemenu-radio-content .yeemenu-checkbox-custom::after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    margin-bottom: 2px;
+}
+
+/* --- 4. Hiệu ứng chung khi Checked (Text đậm & Background Label) --- */
+.yeemenu-radio-label input:checked~.yeemenu-radio-content .yeemenu-radio-text,
+.yeemenu-checkbox-label input:checked~.yeemenu-radio-content .yeemenu-radio-text {
+    font-weight: 700;
+}
+
+.yeemenu-radio-text {
+    font-size: 15px;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.yeemenu-radio-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--yeemenu-main-color);
+}
+
+/* Quickview Actions */
+.yeemenu-quickview-actions {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+}
+
+.yeemenu-qty-wrapper {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 24px;
+    padding: 4px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.yeemenu-quickview-content .yeemenu-qty-btn {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.yeemenu-qty-btn:hover {
+    color: #0f172a;
+    background: #f1f5f9;
+}
+
+.yeemenu-quickview-actions .yeemenu-qty-input {
+    width: 40px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    padding: 0;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.yeemenu-quickview-actions .yeemenu-qty-input::-webkit-outer-spin-button,
+.yeemenu-quickview-actions .yeemenu-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+}
+
+.yeemenu-custom-add-to-cart {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--yeemenu-main-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.yeemenu-custom-add-to-cart:hover:not(:disabled) {
+    background: var(--yeemenu-main-color-hover);
+}
+
+.yeemenu-custom-add-to-cart:disabled,
+.yeemenu-btn-disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Service Modal styling */
+.yeemenu-service-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.7);
+    z-index: 10000;
+    backdrop-filter: blur(4px);
+}
+
+.yeemenu-service-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 480px;
+    background: #ffffff;
+    border-radius: 16px;
+    z-index: 10001;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.yeemenu-service-content {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.yeemenu-service-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #1e293b;
+    text-align: center;
+}
+
+.yeemenu-service-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.yeemenu-service-close:hover {
+    background: #f1f5f9;
+    color: #f43f5e;
+}
+
+.yeemenu-service-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 32px;
+    width: 100%;
+    max-width: 500px;
+}
+
+.yeemenu-service-tab {
+    flex: 1;
+    min-width: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.yeemenu-service-tab:hover {
+    border-color: var(--yeemenu-main-color);
+    background: #f1f5f9;
+}
+
+.yeemenu-service-tab:hover span {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-service-tab.active {
+    border-color: var(--yeemenu-main-color);
+    background: #f0f6fc;
+    color: var(--yeemenu-main-color);
+}
+
+.yeemenu-service-tab.active .material-icons-outlined {
+    color: var(--yeemenu-main-color);
+}
+
+.yeemenu-service-tab .material-icons-outlined {
+    font-size: 32px;
+    color: #94a3b8;
+    transition: color 0.2s ease;
+}
+
+.yeemenu-service-branch {
+    width: 100%;
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.yeemenu-service-branch label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.yeemenu-branch-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #1e293b;
+    background-color: #f8fafc;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.yeemenu-branch-select:focus {
+    border-color: #2271b1;
+}
+
+.yeemenu-service-confirm {
+    width: 100%;
+    padding: 14px;
+    background: #2271b1;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.yeemenu-service-confirm:hover {
+    background: #135e96;
+}
+
+/* Sidebar Layout (layout="left") */
+@media (min-width: 1024px) {
+    .yeemenu-layout-left .yeemenu-layout-wrapper {
+        display: flex;
+        align-items: flex-start;
+        gap: 32px;
+        margin-top: 16px;
+    }
+
+    .yeemenu-layout-left .yeemenu-categories-section {
+        flex: 0 0 240px;
+        position: sticky;
+        top: 24px;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: none;
+        padding-right: 16px;
+        padding-top: 0;
+        margin-top: 0;
+        height: max-content;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+    }
+
+    .admin-bar .yeemenu-layout-left .yeemenu-categories-section {
+        top: 56px;
+    }
+
+    .yeemenu-layout-left .yeemenu-categories-list {
+        flex-direction: column;
+        align-items: stretch;
+        overflow-x: hidden;
+        overflow-y: visible;
+        padding-bottom: 24px;
+        gap: 8px;
+    }
+
+    .yeemenu-layout-left .yeemenu-category-item {
+        flex: 1 1 auto;
+        min-width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+        gap: 12px;
+        padding: 10px 12px;
+        background: transparent;
+    }
+
+    .yeemenu-layout-left .yeemenu-category-img,
+    .yeemenu-layout-left .yeemenu-category-icon {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 0;
+    }
+
+    .yeemenu-layout-left .yeemenu-category-icon .material-icons-outlined {
+        font-size: 20px;
+    }
+
+    .yeemenu-layout-left .yeemenu-products-section {
+        flex: 1;
+        min-width: 0;
+        margin-top: 0;
+    }
+}
+
+/* Right Sidebar Layout (layout="right") */
+@media (min-width: 1024px) {
+
+    /* Keep the cart widget sticky */
+    .yeemenu-desktop-sidebar {
+        flex: 0 0 340px;
+        position: sticky;
+        top: 24px;
+        height: max-content;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+    }
+
+    .admin-bar .yeemenu-desktop-sidebar {
+        top: 56px;
+    }
+
+    /* Prevent WooCommerce Blocks Drawer from opening when YeeMenu sidebar cart is visible */
+    body.yeemenu-page-active .wc-block-components-drawer__screen-overlay,
+    body.yeemenu-page-active .wc-block-components-drawer {
+        display: none !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    /* Restore scrollability if WooCommerce attempts to lock the body behind the hidden drawer */
+    body.yeemenu-page-active.has-drawer-open,
+    body.yeemenu-page-active.has-modal-open {
+        overflow: auto !important;
+    }
+
+    body.yeemenu-page-active {
+        overflow: auto !important;
+    }
+
+    body.yeemenu-page-active.yeemenu-cart-open .wc-block-components-drawer__screen-overlay,
+    body.yeemenu-page-active.yeemenu-cart-open .wc-block-components-drawer {
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    /* Restore scrollability if WooCommerce attempts to lock the body behind the hidden drawer */
+    body.yeemenu-page-active.yeemenu-cart-open {
+        overflow: hidden !important;
+    }
+}
+
+
+
+/* Extracted WooCommerce Order Summary Block CSS */
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block {
+    border: 1px solid hsla(0, 0%, 7%, .11);
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: var(--wp--preset--font-size--small, 14px);
+    line-height: 20px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block.checkout-order-summary-block-fill-wrapper .wc-block-components-order-summary {
+    padding: 0 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block.checkout-order-summary-block-fill-wrapper .wc-block-components-title {
+    margin-bottom: 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wp-block-woocommerce-checkout-order-summary-cart-items-block.wc-block-components-totals-wrapper {
+    border-top: 0;
+    padding-top: 8px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title .wc-block-components-checkout-order-summary__title-text {
+    flex-grow: 1;
+    font-size: var(--wp--preset--font-size--medium, 22px);
+    font-weight: 500;
+    line-height: 27px;
+    margin: 0 0 8px 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title .wc-block-components-checkout-order-summary__title-open-close {
+    cursor: pointer
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill {
+    border: 1px solid hsla(0, 0%, 7%, .11);
+    border-radius: 5px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill .wc-block-components-totals-wrapper:first-of-type {
+    border-top: 0
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill .wc-block-components-totals-coupon,
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .checkout-order-summary-block-fill .wc-block-components-totals-item {
+    padding-left: 16px;
+    padding-right: 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-product-name {
+    font-weight: 500;
+    margin: 0;
+    font-size: 1em;
+}
+
+.yeemenu-container .has-dark-controls .wp-block-woocommerce-checkout-order-summary-block {
+    border: 1px solid hsla(0, 0%, 100%, .4)
+}
+
+.yeemenu-container .wc-block-checkout__main .wc-block-components-order-summary {
+    margin-top: 8px
+}
+
+.yeemnu-block-total .wc-block-components-totals-item {
+    align-items: center;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.yeemnu-block-total {
+    border-top: 1px solid hsla(0, 0%, 7%, .11);
+    padding: 16px 0;
+}
+
+.yeemnu-block-total .wc-block-components-totals-item__label {
+    font-weight: 600;
+}
+
+@container (min-width: 700px) {
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title-icon,
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title-price {
+        display: none
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block.checkout-order-summary-block-fill-wrapper {
+        display: none;
+        overflow: hidden
+    }
+}
+
+@container (max-width: 699px) {
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block {
+        border: none;
+        margin-top: 0
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block.checkout-order-summary-block-fill-wrapper {
+        padding-bottom: 36px
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title {
+        border-bottom: 1px solid hsla(0, 0%, 7%, .11);
+        border-top: 1px solid hsla(0, 0%, 7%, .11);
+        cursor: pointer;
+        padding: 20px 0
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title.is-open {
+        border-bottom: none
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title .wc-block-components-checkout-order-summary__title-text {
+        margin: 0
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__title .wc-block-components-checkout-order-summary__title-icon {
+        fill: currentColor
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__content {
+        display: none
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__content.is-open {
+        border-bottom: 1px solid hsla(0, 0%, 7%, .11);
+        display: block
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout-order-summary-block .wc-block-components-checkout-order-summary__content.is-open .wc-block-components-totals-wrapper:first-child {
+        border-top: none
+    }
+}
+
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block {
+    border-bottom: 1px solid hsla(0, 0%, 7%, .11);
+    font-size: var(--wp--preset--font-size--small, 14px);
+    line-height: 20px;
+    margin-bottom: 16px
+}
+
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-panel,
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-totals-coupon,
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-totals-item {
+    padding-left: 0;
+    padding-right: 0
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border: none;
+    border-radius: 4px;
+    display: block;
+    margin: 0 0 1em;
+    min-height: 48px;
+    overflow: hidden;
+    position: relative;
+    transition: background-color .2s ease
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+    animation: wc-skeleton-shimmer 1.25s infinite;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 5%, transparent) 50%, transparent);
+    content: "";
+    inset: 0;
+    position: absolute;
+    transform: translateX(-100%)
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+        animation: none
+    }
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block--static:after {
+    display: none
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+    transition: background-color .2s ease
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block {
+        transition: background-color .2s ease
+    }
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+        transition: background-color .2s ease
+    }
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading div.wp-block-woocommerce-cart-order-summary-block {
+    height: 200px
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading div.wp-block-woocommerce-cart-order-summary-totals-block {
+    border-top: none
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-skeleton--cart-line-items-checkout .wc-block-components-order-summary-item__description {
+    flex-grow: 1
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-skeleton--cart-line-items-checkout .wc-block-components-order-summary-item__description .wc-block-components-skeleton__element {
+    margin-bottom: 8px
+}
+
+@container (min-width: 700px) {
+    .yeemenu-container .wc-block-components-order-summary {
+        padding: 0 16px
+    }
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary__button-text {
+    font-weight: 500
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-panel__button {
+    margin-top: 0;
+    padding-top: 0
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-panel__content {
+    margin-bottom: 0
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary__content {
+    display: table;
+    width: 100%
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item {
+    display: flex;
+    padding-bottom: 1px !important;
+    padding-top: 0px !important;
+    width: 100%
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item:last-child {
+    border-bottom: 0
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item:last-child>div {
+    padding-bottom: 0
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item:last-child:after {
+    display: none
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item .wc-block-components-product-metadata {
+    font-size: 13px;
+    line-height: 16px
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__description,
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__image {
+    display: table-cell;
+    vertical-align: top
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__image {
+    margin-top: 8px;
+    padding-bottom: 16px;
+    position: relative;
+    width: 48px
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__image img {
+    max-width: 48px;
+    width: 48px;
+    height: auto;
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__quantity {
+    align-items: center;
+    background: #fff;
+    border: 2px solid hsla(0, 0%, 7%, .11);
+    border-radius: 1em;
+    box-shadow: 0 0 0 2px #fff;
+    color: #000;
+    display: flex;
+    justify-content: center;
+    line-height: 1;
+    min-height: 20px;
+    min-width: 20px;
+    padding: 0 .4em;
+    position: absolute;
+    right: 0;
+    top: 0;
+    transform: translate(50%, -50%);
+    white-space: nowrap;
+    z-index: 1
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__description {
+    padding: 4px 12px 12px 24px;
+    word-break: break-word
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__description .wc-block-components-product-metadata,
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__description p {
+    line-height: 1.375;
+    margin-top: 4px
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item__total-price {
+    margin-left: auto;
+    padding-top: 4px;
+    text-align: right
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-totals-item__description.wc-block-components-totals-shipping__via {
+    padding-top: 4px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-totals-block {
+    border-top: 1px solid hsla(0, 0%, 7%, .11);
+    padding-bottom: 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout-order-summary-totals-block .wc-block-components-totals-wrapper {
+    border: 0;
+    padding-bottom: 0
+}
+
+.yeemenu-container .has-dark-controls .wp-block-woocommerce-checkout-order-summary-totals-block {
+    border-color: hsla(0, 0%, 100%, .4)
+}
+
+.yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-fields-block .wp-block-woocommerce-checkout-order-summary-block,
+.yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block .wp-block-woocommerce-checkout-order-summary-block {
+    display: block;
+    height: 460px
+}
+
+@media only screen and (max-width:700px) {
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading {
+        flex-direction: column;
+        margin: 0 auto 16px
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-fields-block,
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block {
+        padding: 0;
+        width: 100%
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block .wc-block-components-panel,
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block .wc-block-components-totals-item {
+        padding-left: 0;
+        padding-right: 0
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block .wc-block-components-totals-coupon-link {
+        margin-left: 0;
+        margin-right: 0
+    }
+
+    .yeemenu-container .wp-block-woocommerce-checkout.is-loading .wp-block-woocommerce-checkout-totals-block .wp-block-woocommerce-checkout-order-summary-block {
+        height: 55px
+    }
+}
+
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block {
+    border-bottom: 1px solid hsla(0, 0%, 7%, .11);
+    font-size: var(--wp--preset--font-size--small, 14px);
+    line-height: 20px;
+    margin-bottom: 16px
+}
+
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-panel,
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-totals-coupon,
+.yeemenu-container .wc-block-cart .wp-block-woocommerce-cart-order-summary-block .wc-block-components-totals-item {
+    padding-left: 0;
+    padding-right: 0
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block {
+    background: color-mix(in srgb, currentColor 5%, transparent);
+    border: none;
+    border-radius: 4px;
+    display: block;
+    margin: 0 0 1em;
+    min-height: 48px;
+    overflow: hidden;
+    position: relative;
+    transition: background-color .2s ease
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+    animation: wc-skeleton-shimmer 1.25s infinite;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 5%, transparent) 50%, transparent);
+    content: "";
+    inset: 0;
+    position: absolute;
+    transform: translateX(-100%)
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+        animation: none
+    }
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block--static:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block--static:after {
+    display: none
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+.yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+    transition: background-color .2s ease
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block {
+        transition: background-color .2s ease
+    }
+
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-accepted-payment-methods-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-express-payment-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-cart-order-summary-block:after,
+    .yeemenu-container .wp-block-woocommerce-cart.is-loading .wp-block-woocommerce-proceed-to-checkout-block:after {
+        transition: background-color .2s ease
+    }
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading div.wp-block-woocommerce-cart-order-summary-block {
+    height: 200px
+}
+
+.yeemenu-container .wp-block-woocommerce-cart.is-loading div.wp-block-woocommerce-cart-order-summary-totals-block {
+    border-top: none
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-skeleton--cart-line-items-checkout .wc-block-components-order-summary-item__description {
+    flex-grow: 1
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-skeleton--cart-line-items-checkout .wc-block-components-order-summary-item__description .wc-block-components-skeleton__element {
+    margin-bottom: 8px
+}
+
+.yeemenu-container .wp-block-woocommerce-cart-order-summary-totals-block {
+    border-top: 1px solid hsla(0, 0%, 7%, .11);
+    padding-bottom: 16px
+}
+
+.yeemenu-container .wp-block-woocommerce-cart-order-summary-totals-block:empty,
+.yeemenu-container .wp-block-woocommerce-cart-order-summary-totals-block:not(:has(*)) {
+    display: none
+}
+
+.yeemenu-container .wp-block-woocommerce-cart-order-summary-totals-block .wc-block-components-totals-wrapper {
+    border: 0;
+    padding-bottom: 0
+}
+
+.yeemenu-container .has-dark-controls .wp-block-woocommerce-cart-order-summary-totals-block {
+    border-color: hsla(0, 0%, 100%, .4)
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item {
+    position: relative;
+    box-sizing: border-box;
+}
+
+.yeemenu-container #yeemenu-note-input {
+    width: 100%;
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item .remove_from_cart_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 1px;
+    left: 8px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background-color: #fff;
+    color: #999 !important;
+    font-size: 14px;
+    line-height: 1;
+    text-decoration: none;
+    border: 1px solid hsla(0, 0%, 7%, .11);
+    z-index: 10;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+}
+
+.yeemenu-container .wc-block-components-order-summary .wc-block-components-order-summary-item .remove_from_cart_button:hover {
+    color: #ff3b30 !important;
+    border-color: #ff3b30;
+    background-color: #ffebe9;
+}
+
+/* Collapsible panel icons */
+.yeemenu-container .wc-block-components-panel__button-icon {
+    transition: transform 0.2s ease;
+}
+
+.yeemenu-container .wc-block-components-panel__button>.wc-block-components-panel__button-icon {
+    fill: currentColor;
+    position: absolute;
+    right: 0;
+    top: 0%;
+    transform: translateY(-50%);
+    width: auto;
+}
+
+.yeemenu-container .wc-block-components-panel__button[aria-expanded="false"] .wc-block-components-panel__button-icon {
+    transform: rotate(180deg);
+}
+
+.yeemenu-container .wc-block-components-totals-coupon .wc-block-components-panel__button {
+    margin-top: 0;
+    padding-top: 0;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.yeemenu-container .wc-block-components-panel__button[aria-expanded="false"] {
+    margin-bottom: 0px !important;
+}
+
+.yeemenu-container .wc-block-components-totals-coupon .wc-block-components-panel__content {
+    padding-bottom: 0
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 0;
+    width: 100%
+}
+
+.yeemenu-container .wc-block-components-text-input label {
+    color: inherit;
+    cursor: text;
+    font-family: inherit;
+    font-size: inherit;
+    font-size: 16px;
+    font-style: inherit;
+    font-weight: inherit;
+    left: 10px;
+    letter-spacing: inherit;
+    line-height: inherit;
+    line-height: 22px;
+    margin: 0;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    position: absolute;
+    text-decoration: inherit;
+    text-overflow: ellipsis;
+    text-transform: inherit;
+    top: 25px;
+    transform: translateY(-50%);
+    transform-origin: top left;
+    transition: all .2s ease;
+}
+
+.yeemenu-container .wc-block-components-text-input.is-active label {
+    top: 6px;
+    transform: scale(0.82);
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__input input {
+    background-color: #fff;
+    border: 1px solid hsla(0, 0%, 7%, .8);
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #2b2d2f;
+    font-family: inherit;
+    font-size: inherit;
+    font-size: 16px;
+    font-style: inherit;
+    font-weight: inherit;
+    height: 50px;
+    letter-spacing: inherit;
+    line-height: inherit;
+    line-height: 25px;
+    margin: 0;
+    min-height: 0;
+    padding: 16px 12px;
+    text-decoration: inherit;
+    text-transform: inherit;
+    width: 100%;
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-text-input.wc-block-components-totals-coupon__input,
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button,
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__input {
+    margin: 0
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__input {
+    flex: 3 1 120px
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button {
+    flex: 1 1 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+    white-space: nowrap
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button .wc-block-components-spinner {
+    visibility: hidden;
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button--loading .wc-block-components-button__text {
+    visibility: hidden
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__form .wc-block-components-totals-coupon__button--loading .wc-block-components-spinner {
+    visibility: visible
+}
+
+.yeemenu-container .wc-block-components-totals-coupon__content {
+    flex-direction: column;
+    position: relative
+}
+
+.yeemenu-container .wc-block-components-totals-item {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+.yeemenu-container .wc-block-components-totals-item__label,
+.yeemenu-container .wc-block-components-totals-item__value {
+    font-size: var(--wp--preset--font-size--medium, 22px);
+    line-height: 27px;
+}
+
+.yeemenu-empty-cart-timings {
+    padding: 12px 4px;
+}
+
+.yeemenu-cart-empty-msg {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 14px;
+    text-align: center;
+}
+
+.yeemenu-timings-card {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fafafa;
+}
+
+.yeemenu-main-content .yeemenu-empty-cart-timings {
+    padding: 0px 4px;
+    padding-bottom: 16px;
+}
+
+.yeemenu-timings-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: #333;
+    display: flex;
+    align-items: center;
+}
+
+.yeemenu-timings-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Only hide by default if inside main content */
+.yeemenu-main-content .yeemenu-timings-list {
+    display: none;
+}
+
+.yeemenu-main-content .yeemenu-timings-list.is-expanded {
+    display: block;
+}
+
+.yeemenu-timings-list-more {
+    display: none;
+    /* Hide toggle by default for mini-cart */
+}
+
+.yeemenu-quickview-btn {
+    cursor: pointer;
+    ;
+}
+
+/* Show toggle button only in main content */
+.yeemenu-main-content .yeemenu-timings-list-more {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--yeemenu-main-color, #E4002B);
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 8px;
+    user-select: none;
+}
+
+.yeemenu-main-content .yeemenu-timings-expand-icon {
+    font-size: 18px;
+    transition: transform 0.3s ease;
+}
+
+.yeemenu-main-content .yeemenu-timings-list-more.is-expanded .yeemenu-timings-expand-icon {
+    transform: rotate(180deg);
+}
+
+.yeemenu-timings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 5px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+
+.yeemenu-timings-row:last-child {
+    border-bottom: none;
+}
+
+.yeemenu-timings-day {
+    font-weight: 600;
+    color: #333;
+    min-width: 90px;
+}
+
+.yeemenu-timings-hours {
+    text-align: right;
+    color: #555;
+    line-height: 1.6;
+}
+
+.yeemenu-timings-row.is-closed .yeemenu-timings-day {
+    color: #aaa;
+}
+
+.yeemenu-closed-badge {
+    color: #c00;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.yeemenu-timings-row.is-open .yeemenu-timings-hours {
+    color: #1a7a3a;
+    font-weight: 500;
+}
+
+.yeemenu-timings-row.is-today {
+    background: #f0f9f3;
+    border-radius: 6px;
+    padding-left: 6px;
+    padding-right: 6px;
+}
+
+.yeemenu-timings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.yeemenu-timings-header .yeemenu-timings-title {
+    margin: 0;
+}
+
+.yeemenu-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.yeemenu-status-badge.badge-open {
+    background: #d4edda;
+    color: #155724;
+}
+
+.yeemenu-status-badge.badge-closed {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.yeemenu-status-badge.badge-preorder {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.yeemenu-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.badge-open .yeemenu-status-dot {
+    background: #28a745;
+    box-shadow: 0 0 0 0 rgba(40, 167, 69, .6);
+    animation: yeemenu-pulse 1.5s infinite;
+}
+
+.badge-preorder .yeemenu-status-dot {
+    background: #ffc107;
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, .6);
+    animation: yeemenu-pulse-amber 1.5s infinite;
+}
+
+.badge-closed .yeemenu-status-dot {
+    background: #dc3545;
+}
+
+@keyframes yeemenu-pulse-amber {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, .6);
+    }
+
+    70% {
+        box-shadow: 0 0 0 5px rgba(255, 193, 7, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+    }
+}
+
+@keyframes yeemenu-pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, .6);
+    }
+
+    70% {
+        box-shadow: 0 0 0 5px rgba(40, 167, 69, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+    }
+}
+
+/* Tip placeholder visible only on focus */
+.yeemenu-container #yeemenu-tip-input::placeholder {
+    color: transparent;
+    opacity: 0;
+}
+
+.yeemenu-container #yeemenu-tip-input:focus::placeholder {
+    color: #999;
+    opacity: 1;
+}
+
+/* Checkout Button & Arrow Animation */
+.yeemenu-btn-checkout {
+    position: relative;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    /* Space between text and arrow */
+    overflow: hidden;
+}
+
+.yeemenu-checkout-arrow {
+    display: inline-block;
+    font-size: 18px;
+    margin-top: 2px;
+    transition: transform 0.3s ease;
+}
+
+.yeemenu-btn-checkout:hover .yeemenu-checkout-arrow {
+    transform: translateX(5px);
+}
+
+.yeemenu-btn-checkout:active .yeemenu-checkout-arrow {
+    animation: yeemenu-arrow-fly 0.7s ease-in-out infinite;
+}
+
+@keyframes yeemenu-arrow-fly {
+    0% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    40% {
+        transform: translateX(15px);
+        opacity: 0;
+    }
+
+    50% {
+        transform: translateX(-15px);
+        opacity: 0;
+    }
+
+    60% {
+        transform: translateX(-15px);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.yeemenu-container .yeemenu-btn-checkout .wc-block-components-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -8px 0 0 -8px;
+    visibility: hidden;
+    z-index: 2;
+}
+
+/* Checkout Fallback Selection */
+#yeemenu-checkout-edit-view button {
+    background-color: var(--yeemenu-main-color) !important;
+    padding: 5px 15px;
+    color: #fff !important;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.checkout .yeemenu-guest-controls {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 24px;
+    padding: 4px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.yeemenu-guest-controls a {
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.2s ease;
+    text-decoration: none !important;
+}
+
+.yeemenu-guest-controls #yeemenu-checkout-guest-count {
+    width: 40px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #0f172a;
+    padding: 0;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+#yeemenu-checkout-summary-view button {
+    background-color: transparent !important;
+    color: #1d2327 !important;
+    border: 0 !important;
+    font-size: 14px;
+}
+
+#yeemenu-checkout-summary-view button span {
+    color: #1d2327 !important;
+    font-size: 14px;
+}
+
+.yeemenu-service-modal .yeemenu-service-close {
+    border: none;
+    background: transparent;
+    padding: 5px;
+}
+
+#yeemenu-checkout-summary-view button span,
+#yeemenu-checkout-edit-view button span {
+    font-size: 14px;
+}
+
+#yeemenu-checkout-summary-view button:hover,
+#yeemenu-checkout-edit-view button:hover {
+    opacity: 0.8;
+}
+
+#yeemenu-checkout-edit-view .yeemenu-service-tabs button {
+    padding: 16px;
+    background-color: transparent !important;
+    color: #1d2327 !important;
+    border: 1px solid #ddd !important;
+}
+
+#yeemenu-checkout-edit-view .yeemenu-service-tabs button.active {
+    border-color: var(--yeemenu-main-color) !important;
+    background: #fff5f5 !important;
+    color: var(--yeemenu-main-color) !important;
+    box-shadow: 0 0 0 1px var(--yeemenu-main-color);
+}
+
+.yeemenu-checkout-fallback-container {
+    margin-bottom: 30px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-top: 4px solid var(--yeemenu-main-color);
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.yeemenu-checkout-summary-view-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.yeemenu-checkout-summary-view-inner-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.yeemenu-checkout-summary-view-inner-header span {
+    color: var(--yeemenu-main-color);
+    font-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.yeemenu-checkout-summary-view-inner-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--yeemenu-main-color);
+    line-height: 1.2;
+}
+
+.yeemenu-checkout-summary-view-inner-header button {
+    padding: 6px 12px;
+    height: auto;
+}
+
+.yeemenu-checkout-summary-view-inner-header button span {
+    font-size: 16px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.yeemenu-checkout-summary-view-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.yeemenu-checkout-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.yeemenu-checkout-edit-btn:hover {
+    background-color: #f0f0f1 !important;
+}
+
+.yeemenu-checkout-label {
+    color: #646970;
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.yeemenu-checkout-value {
+    font-weight: 500;
+    font-size: 14px;
+    color: #1d2327;
+}
+
+.yeemenu-checkout-value.highlight {
+    font-weight: 600;
+}
+
+.yeemenu-checkout-header-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 20px;
+}
+
+.yeemenu-checkout-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.yeemenu-checkout-header-info span {
+    color: var(--yeemenu-main-color);
+    font-size: 24px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.yeemenu-checkout-header-info h3 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--yeemenu-main-color);
+    line-height: 1.2;
+}
+
+.yeemenu-checkout-header-desc {
+    margin-bottom: 0;
+    color: #646970;
+}
+
+.yeemenu-delivery-notice {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fffbe6;
+    border: 1px solid #fcd232;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.yeemenu-delivery-notice-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #856404;
+    font-weight: 500;
+}
+
+.yeemenu-delivery-notice-icon {
+    color: #856404;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.yeemenu-checkout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.yeemenu-checkout-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.yeemenu-checkout-select {
+    width: 100%;
+    height: 45px;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.yeemenu-checkout-cancel-btn {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Mini Cart Abstracted UI Styles */
+.yeemenu-container .yeemenu-tip-input-wrapper {
+    flex: 3 1 120px;
+    margin: 0;
+}
+
+.yeemenu-container .yeemenu-tip-display-wrapper {
+    flex: 3 1 120px;
+    display: flex;
+    align-items: center;
+    background: #f9f9f9;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    margin: 0;
+}
+
+.yeemenu-container .yeemenu-tip-applied-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.yeemenu-container .yeemenu-tip-applied-amount {
+    color: #d9534f;
+}
+
+.yeemenu-container .yeemenu-tip-notice,
+.yeemenu-container .yeemenu-note-notice {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #155724;
+    background: #d4edda;
+    border-radius: 4px;
+    padding: 6px 12px;
+}
+
+.yeemenu-container .yeemenu-service-tabs-container {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.yeemenu-container .yeemenu-service-tab-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 6px 10px;
+    font-size: 13px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.yeemenu-container .yeemenu-service-tab-icon {
+    font-size: 18px;
+    margin-bottom: 4px;
+}
+
+.yeemenu-container .yeemenu-delivery-notice,
+.yeemenu-checkout-fallback-container .yeemenu-delivery-notice,
+.yeemenu-service-modal .yeemenu-delivery-notice {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #fffbe6;
+    border: 1px solid #fcd232;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #5c4b00;
+}
+
+.yeemenu-container .yeemenu-delivery-notice-inner,
+.yeemenu-checkout-fallback-container .yeemenu-delivery-notice-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.yeemenu-service-modal .yeemenu-delivery-notice {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.yeemenu-container .yeemenu-delivery-notice-icon,
+.yeemenu-checkout-fallback-container .yeemenu-delivery-notice-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: #e5a000;
+}
+
+.yeemenu-service-modal .yeemenu-delivery-notice .material-icons-outlined {
+    font-size: 16px;
+    flex-shrink: 0;
+    color: #e5a000;
+}
+
+@keyframes slideArrow {
+    0% {
+        transform: translateX(-5px);
+        opacity: 0;
+    }
+
+    50% {
+        transform: translateX(5px);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(200px);
+        opacity: 0;
+    }
+}
+
+.yeemenu-btn-checkout-loading .yeemenu-checkout-arrow {
+    display: inline-block;
+    /* Bắt buộc phải có để transform hoạt động */
+    animation: slideArrow 1.5s infinite ease-in-out;
+}
+
+.yeemenu-container .yeemenu-cart-service-branch {
+    margin-top: 12px;
+}
+
+.yeemenu-container .yeemenu-cart-branch-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.yeemenu-container .yeemenu-single-store-display,
+.yeemenu-container .yeemenu-selected-store-address-box,
+.yeemenu-checkout-fallback-container .yeemenu-single-store-display,
+.yeemenu-reservation-wrapper .yeemenu-single-store-display,
+.yeemenu-reservation-wrapper .yeemenu-selected-store-address-box,
+.yeemenu-service-modal .yeemenu-single-store-display {
+    padding: 10px 12px;
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.yeemenu-container .yeemenu-store-name,
+.yeemenu-checkout-fallback-container .yeemenu-store-name,
+.yeemenu-reservation-wrapper .yeemenu-store-name,
+.yeemenu-service-modal .yeemenu-store-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--yeemenu-main-color);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.yeemenu-container .yeemenu-store-name-icon,
+.yeemenu-checkout-fallback-container .yeemenu-store-name-icon,
+.yeemenu-reservation-wrapper .yeemenu-store-name-icon,
+.yeemenu-service-modal .yeemenu-store-name-icon {
+    font-size: 18px;
+    color: var(--yeemenu-main-color);
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.yeemenu-container .yeemenu-store-address,
+.yeemenu-checkout-fallback-container .yeemenu-store-address,
+.yeemenu-reservation-wrapper .yeemenu-store-address,
+.yeemenu-service-modal .yeemenu-store-address {
+    font-size: 12px;
+    color: #666;
+    padding-left: 22px;
+    line-height: 1.4;
+}
+
+.yeemenu-container .yeemenu-store-phone,
+.yeemenu-container .yeemenu-store-email,
+.yeemenu-checkout-fallback-container .yeemenu-store-phone,
+.yeemenu-checkout-fallback-container .yeemenu-store-email,
+.yeemenu-reservation-wrapper .yeemenu-store-phone,
+.yeemenu-reservation-wrapper .yeemenu-store-email,
+.yeemenu-service-modal .yeemenu-store-phone,
+.yeemenu-service-modal .yeemenu-store-email {
+    font-size: 13px;
+    color: #4b5563;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.yeemenu-container .yeemenu-store-email,
+.yeemenu-checkout-fallback-container .yeemenu-store-email {
+    margin-top: 2px;
+}
+
+.yeemenu-container .yeemenu-store-contact-icon,
+.yeemenu-checkout-fallback-container .yeemenu-store-contact-icon,
+.yeemenu-reservation-wrapper .yeemenu-store-contact-icon,
+.yeemenu-service-modal .yeemenu-store-contact-icon {
+    font-size: 14px;
+}
+
+.yeemenu-container .yeemenu-cart-branch-select-box,
+.yeemenu-container .yeemenu-cart-slot-select-box {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+    margin-bottom: 10px;
+}
+
+.yeemenu-container .yeemenu-cart-slot-time-spacing {
+    margin-top: 12px;
+}
+
+.yeemenu-container .yeemenu-cart-slot-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.yeemenu-container .yeemenu-cart-slot-icon {
+    font-size: 15px;
+    vertical-align: middle;
+    margin-right: 3px;
+}
+
+.yeemenu-container .yeemenu-slot-future-notice {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 6px 10px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #ffeeba;
+}
+
+.yeemenu-container .yeemenu-slot-info-icon {
+    font-size: 14px;
+}
+
+.yeemenu-container .yeemenu-guest-count-wrapper {
+    margin-top: 12px;
+}
+
+.yeemenu-container .yeemenu-guest-count-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.yeemenu-container .yeemenu-guest-count-icon {
+    font-size: 15px;
+    vertical-align: middle;
+    margin-right: 3px;
+}
+
+.yeemenu-container .yeemenu-guest-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.yeemenu-container .yeemenu-guest-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.yeemenu-container .yeemenu-guest-btn:hover {
+    border-color: var(--yeemenu-main-color);
+    color: var(--yeemenu-main-color);
+    background-color: transparent;
+}
+
+.yeemenu-container .yeemenu-guest-count-input {
+    width: 60px;
+    text-align: center;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+}
+
+.yeemenu-container .yeemenu-closed-label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #dc3545;
+}
+
+.yeemenu-container .yeemenu-closed-icon {
+    font-size: 15px;
+    vertical-align: middle;
+    margin-right: 3px;
+}
+
+.yeemenu-container .yeemenu-closed-notice {
+    font-size: 13px;
+    color: #dc3545;
+    background-color: #f8d7da;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid #f5c6cb;
+}
+
+.yeemenu-container .yeemenu-note-input-wrapper {
+    flex: 3 1 120px;
+    margin: 0;
+}
+
+.yeemenu-container .yeemenu-timings-title-icon {
+    font-size: 18px;
+    vertical-align: middle;
+    margin-right: 4px;
+}
+
+.yeemenu-container .yeemenu-block-panel-content {
+    display: none;
+}
+
+/* YeeMenu Product Add-ons */
+.yeemenu-container .yeemenu-custom-addons {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.yeemenu-container .yeemenu-addon-group-frontend {
+    margin-bottom: 24px;
+}
+
+.yeemenu-container .yeemenu-addon-group-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.yeemenu-container .yeemenu-addon-options-list,
+.yeemenu-quickview-modal .yeemenu-addon-options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.yeemenu-variation-selectors {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.yeemenu-variation-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.yeemenu-container .yeemenu-addon-label,
+.yeemenu-quickview-modal .yeemenu-addon-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media screen and (max-width: 480px) {
+    .yeemenu-quickview-actions {
+        flex-direction: column;
+    }
+}
+
+.yeemenu-container .yeemenu-addon-label input,
+.yeemenu-quickview-modal .yeemenu-addon-label input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.yeemenu-container .yeemenu-addon-content,
+.yeemenu-quickview-modal .yeemenu-addon-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.yeemenu-container .yeemenu-addon-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.yeemenu-container .yeemenu-addon-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #cbd5e1;
+    border-radius: 4px;
+    /* for checkboxes */
+    display: inline-block;
+    position: relative;
+    transition: all 0.2s;
+    background: #fff;
+}
+
+.yeemenu-container .yeemenu-radio-label .yeemenu-addon-custom {
+    border-radius: 50%;
+    /* for radios */
+}
+
+.yeemenu-container .yeemenu-addon-label input:checked~.yeemenu-addon-content .yeemenu-addon-custom {
+    background: #2271b1;
+    border-color: #2271b1;
+}
+
+.yeemenu-container .yeemenu-addon-label input:checked~.yeemenu-addon-content .yeemenu-addon-custom::after {
+    content: "";
+    position: absolute;
+    display: block;
+}
+
+.yeemenu-container .yeemenu-radio-label input:checked~.yeemenu-addon-content .yeemenu-addon-custom::after {
+    top: 5px;
+    left: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: white;
+}
+
+.yeemenu-container .yeemenu-checkbox-label input:checked~.yeemenu-addon-content .yeemenu-addon-custom::after {
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.yeemenu-container .yeemenu-addon-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.yeemenu-container .yeemenu-addon-label input:checked~.yeemenu-addon-content .yeemenu-addon-text {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.yeemenu-container .yeemenu-addon-price {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2271b1;
+    background: #f0f6fc;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.yeemenu-container .yeemenu-calculated-price {
+    color: #fff;
+    font-weight: 700;
+}
+
+.yeemenu-required-asterisk {
+    color: #d63638;
+}
+
+/* Override hardcoded #2271b1 in CSS */
+.yeemenu-search-input:focus {
+    box-shadow: 0 0 0 2px var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-view-all,
+.yeemenu-sort-btn {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-category-icon.yeemenu-category-active {
+    background: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-view-btn.active {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-badge-primary {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-product-price {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-product-add-btn {
+    background: var(--yeemenu-main-color) !important;
+    box-shadow: 0 4px 6px -1px var(--yeemenu-main-color-alpha) !important;
+}
+
+.yeemenu-product-add-btn:hover {
+    box-shadow: 0 6px 8px -1px var(--yeemenu-main-color-alpha) !important;
+}
+
+/* Admin Styles */
+.yeemenu-settings-sidebar li a:hover {
+    color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-settings-sidebar li a.active {
+    color: var(--yeemenu-main-color) !important;
+    border-left-color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-settings-content input:focus,
+.yeemenu-settings-content select:focus,
+.yeemenu-settings-content textarea:focus {
+    border-color: var(--yeemenu-main-color) !important;
+    box-shadow: 0 0 0 1px var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-settings-content .button-primary {
+    background: var(--yeemenu-main-color) !important;
+    border-color: var(--yeemenu-main-color) !important;
+}
+
+.yeemenu-settings-content .button-primary:hover {
+    background: var(--yeemenu-main-color-hover) !important;
+    border-color: var(--yeemenu-main-color-hover) !important;
+}
+
+/* ========================================
+   Reservation Form
+   ======================================== */
+.yeemenu-reservation-wrapper {
+    margin: 40px auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.yeemenu-reservation-card {
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.yeemenu-reservation-header {
+    background: linear-gradient(135deg, var(--yeemenu-main-color), var(--yeemenu-main-color-hover));
+    color: #ffffff;
+    padding: 32px 28px 28px;
+    text-align: center;
+}
+
+.yeemenu-reservation-header-icon {
+    font-size: 40px;
+    opacity: 0.9;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.yeemenu-reservation-title {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.yeemenu-reservation-subtitle {
+    margin: 0;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.yeemenu-reservation-form {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.yeemenu-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.yeemenu-field-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.yeemenu-field-icon {
+    font-size: 18px;
+    color: var(--yeemenu-main-color);
+}
+
+.yeemenu-optional {
+    font-weight: 400;
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.yeemenu-field-row {
+    display: flex;
+    gap: 16px;
+}
+
+.yeemenu-field-half {
+    flex: 1;
+}
+
+.yeemenu-reservation-form input[type="text"],
+.yeemenu-reservation-form input[type="tel"],
+.yeemenu-reservation-form input[type="email"],
+.yeemenu-reservation-form input[type="date"],
+.yeemenu-reservation-form select,
+.yeemenu-reservation-form textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1f2937;
+    background: #ffffff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+
+.yeemenu-reservation-form input:focus,
+.yeemenu-reservation-form select:focus,
+.yeemenu-reservation-form textarea:focus {
+    outline: none;
+    border-color: var(--yeemenu-main-color);
+    box-shadow: 0 0 0 3px var(--yeemenu-main-color-alpha);
+}
+
+.yeemenu-reservation-form select:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.yeemenu-reservation-form textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+/* Guest Controls */
+.yeemenu-res-guest-controls {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    overflow: hidden;
+    width: fit-content;
+}
+
+.yeemenu-field-group .yeemenu-res-guest-btn {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: #f9fafb;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 500;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.yeemenu-res-guest-btn:hover {
+    background: var(--yeemenu-main-color);
+    color: #ffffff;
+}
+
+.yeemenu-res-guest-controls input[type="number"] {
+    width: 56px;
+    height: 44px;
+    border: none;
+    border-left: 1px solid #d1d5db;
+    border-right: 1px solid #d1d5db;
+    border-radius: 0;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    color: #1f2937;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    padding: 0;
+    background: #fff;
+}
+
+.yeemenu-res-guest-controls input[type="number"]::-webkit-outer-spin-button,
+.yeemenu-res-guest-controls input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Submit Button */
+.yeemenu-reservation-card .yeemenu-reservation-submit {
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--yeemenu-main-color);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px var(--yeemenu-main-color-alpha);
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.yeemenu-reservation-card .yeemenu-reservation-submit:hover {
+    background: var(--yeemenu-main-color-hover);
+    box-shadow: 0 6px 16px var(--yeemenu-main-color-alpha);
+    transform: translateY(-1px);
+}
+
+.yeemenu-reservation-card .yeemenu-reservation-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.yeemenu-res-btn-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.yeemenu-res-btn-text .material-icons-outlined {
+    font-size: 20px;
+}
+
+/* Spinner for Reservation Form */
+.yeemenu-reservation-submit .wc-block-components-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: yeemenu-spin 0.6s linear infinite;
+}
+
+/* Notice */
+.yeemenu-reservation-notice {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.yeemenu-reservation-notice.notice-error {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.yeemenu-reservation-notice.notice-success {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+}
+
+/* Success State */
+.yeemenu-reservation-success {
+    padding: 48px 28px;
+    text-align: center;
+}
+
+.yeemenu-success-icon-wrap {
+    margin-bottom: 16px;
+}
+
+.yeemenu-success-icon {
+    font-size: 64px;
+    color: #22c55e;
+}
+
+.yeemenu-reservation-success h3 {
+    font-size: 22px;
+    color: #1f2937;
+    margin: 0 0 8px;
+}
+
+.yeemenu-success-message {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0 0 24px;
+}
+
+#yeemenu-reservation-success .yeemenu-reservation-new-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    background: transparent;
+    border: 2px solid var(--yeemenu-main-color);
+    color: var(--yeemenu-main-color);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#yeemenu-reservation-success .yeemenu-reservation-new-btn:hover {
+    background: var(--yeemenu-main-color);
+    color: #ffffff;
+}
+
+.yeemenu-reservation-new-btn .material-icons-outlined {
+    font-size: 18px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .yeemenu-reservation-wrapper {
+        margin: 20px 12px;
+    }
+
+    .yeemenu-field-row {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .yeemenu-reservation-form {
+        padding: 20px;
+    }
+
+    .yeemenu-reservation-header {
+        padding: 24px 20px;
+    }
+}

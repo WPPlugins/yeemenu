@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * Plugin Name: YeeMenu - Restaurant Menu for WooCommerce
+ * Description: The Ultimate Restaurant Menu Solution for WooCommerce
+ * Version:     1.1.0
+ * Author:      addonsorg
+ * Requires Plugins: woocommerce
+ * Author URI: https://add-ons.org/
+ * Tested up to: 6.9
+ * WC requires at least: 4.0
+ * WC tested up to: 10.5
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ *
+ */
+if (! defined('ABSPATH')) {
+    exit;
+}
+// Define constants.
+define('YEEKIT_MENU_VERSION', time());
+define('YEEKIT_MENU_PATH', plugin_dir_path(__FILE__));
+define('YEEKIT_MENU_URL', plugin_dir_url(__FILE__));
+/**
+ * Main Plugin Class
+ */
+final class Yeemenu_Load
+{
+    /**
+     * Instance of this class.
+     *
+     * @var Yeemenu_Load
+     */
+    protected static $instance = null;
+    /**
+     * Return an instance of this class.
+     *
+     * @return Yeemenu_Load A single instance of this class.
+     */
+    public static function get_instance()
+    {
+        if (is_null(self::$instance)) {
+            self::$instance = new self();
+        }
+        return self::$instance;
+    }
+    /**
+     * Constructor.
+     */
+    private function __construct()
+    {
+        $this->includes();
+        $this->init_hooks();
+        add_action('before_woocommerce_init', array($this, 'declare_hpos_compatibility'));
+    }
+    /**
+     * Declare HPOS Compatibility.
+     */
+    public function declare_hpos_compatibility()
+    {
+        if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+                'custom_order_tables',
+                __FILE__,
+                true
+            );
+        }
+    }
+    /**
+     * Include required files.
+     */
+    private function includes()
+    {
+        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-init.php';
+        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-blocks.php';
+        require_once YEEKIT_MENU_PATH . 'includes/admin/class-yeemenu-admin-orders.php';
+        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-timeslot-scheduler.php';
+    }
+    /**
+     * Initialize hooks.
+     */
+    private function init_hooks()
+    {
+        add_action('plugins_loaded', array('Yeemenu_Init', 'init'));
+        add_action('admin_init', array('Yeemenu_Admin_Orders', 'init'));
+        add_filter('woocommerce_email_classes', array($this, 'register_emails'));
+        add_action('init', array('Yeemenu_Timeslot_Scheduler', 'init'));
+        add_filter('woocommerce_get_settings_pages', array($this, 'add_wc_settings_tab'));
+    }
+
+    /**
+     * Add YeeMenu settings tab to WooCommerce Settings.
+     *
+     * @param array $settings Existing settings pages.
+     * @return array Modified settings pages.
+     */
+    public function add_wc_settings_tab($settings)
+    {
+        require_once YEEKIT_MENU_PATH . 'includes/admin/class-yeemenu-wc-settings.php';
+        $settings[] = new Yeemenu_WC_Settings();
+        return $settings;
+    }
+
+    /**
+     * Register custom WooCommerce email classes.
+     *
+     * @param array $email_classes Existing email classes.
+     * @return array Modified email classes.
+     */
+    public function register_emails($email_classes)
+    {
+        require_once YEEKIT_MENU_PATH . 'includes/emails/class-yeemenu-email-timeslot-reminder.php';
+        $email_classes['Yeemenu_Email_Timeslot_Reminder'] = new Yeemenu_Email_Timeslot_Reminder();
+        return $email_classes;
+    }
+}
+// Instantiate the plugin.
+Yeemenu_Load::get_instance();
+/**
+ * Register activation hook.
+ */
+register_activation_hook(__FILE__, array('Yeemenu_Init', 'plugin_activated'));
+register_deactivation_hook(__FILE__, array('Yeemenu_Timeslot_Scheduler', 'deactivate'));
+add_action('before_woocommerce_init', array('Yeemenu_Init', 'before_woocommerce_init'));
+add_filter('plugin_action_links_' . plugin_basename(__FILE__), array('Yeemenu_Init', 'add_link'));

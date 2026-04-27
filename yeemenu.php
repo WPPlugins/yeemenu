@@ -3,13 +3,13 @@
 /**
  * Plugin Name: YeeMenu - Restaurant Menu for WooCommerce
  * Description: The Ultimate Restaurant Menu Solution for WooCommerce
- * Version:     1.1.0
+ * Version:     1.1.1
  * Author:      addonsorg
  * Requires Plugins: woocommerce
  * Author URI: https://add-ons.org/
  * Tested up to: 6.9
  * WC requires at least: 4.0
- * WC tested up to: 10.5
+ * WC tested up to: 10.6
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -49,9 +49,20 @@ final class Yeemenu_Load
      */
     private function __construct()
     {
+        add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($this, 'add_link'));
+        $this->load();
+        add_action('woocommerce_loaded', array($this, 'load_after'));
+        register_deactivation_hook(__FILE__, array($this, 'deactivate'));
+        add_action('before_woocommerce_init', array($this, 'declare_hpos_compatibility'));
+    }
+    public function load_after()
+    {
+        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-blocks.php';
+    }
+    public function load()
+    {
         $this->includes();
         $this->init_hooks();
-        add_action('before_woocommerce_init', array($this, 'declare_hpos_compatibility'));
     }
     /**
      * Declare HPOS Compatibility.
@@ -66,13 +77,19 @@ final class Yeemenu_Load
             );
         }
     }
+    public function add_link($actions)
+    {
+        $actions[] = '<a href="' . esc_url(get_admin_url(null, 'admin.php?page=wc-settings&tab=yeemnu&section=display')) . '">' . esc_html__("Settings", 'yeemenu') . '</a>';
+        $actions[] = '<a href="https://woocommerce.com/document/restaurant-menu/">' . esc_html__("Documentation", 'yeemenu') . '</a>';
+        return $actions;
+    }
     /**
      * Include required files.
      */
     private function includes()
     {
+        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-shortcode.php';
         require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-init.php';
-        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-blocks.php';
         require_once YEEKIT_MENU_PATH . 'includes/admin/class-yeemenu-admin-orders.php';
         require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-timeslot-scheduler.php';
     }
@@ -113,13 +130,13 @@ final class Yeemenu_Load
         $email_classes['Yeemenu_Email_Timeslot_Reminder'] = new Yeemenu_Email_Timeslot_Reminder();
         return $email_classes;
     }
+    public function deactivate()
+    {
+        $timestamp = wp_next_scheduled("yeemenu_check_timeslot_reminders");
+        if ($timestamp) {
+            wp_unschedule_event($timestamp, "yeemenu_every_five_minutes");
+        }
+    }
 }
 // Instantiate the plugin.
 Yeemenu_Load::get_instance();
-/**
- * Register activation hook.
- */
-register_activation_hook(__FILE__, array('Yeemenu_Init', 'plugin_activated'));
-register_deactivation_hook(__FILE__, array('Yeemenu_Timeslot_Scheduler', 'deactivate'));
-add_action('before_woocommerce_init', array('Yeemenu_Init', 'before_woocommerce_init'));
-add_filter('plugin_action_links_' . plugin_basename(__FILE__), array('Yeemenu_Init', 'add_link'));

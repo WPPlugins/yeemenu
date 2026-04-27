@@ -293,12 +293,9 @@
                 }
             });
         });
-
         // --- CPT Settings (Menu Settings) ---
         // Initialization for selectWoo is now handled automatically by WooCommerce 
         // via the 'wc-enhanced-select' class on the select elements.
-
-
         // --- Store Branches Settings ---
         var branchIndex = $('#yeemenu-branch-rows .yeemenu-branch-card').length;
         $('#yeemenu-add-branch').on('click', function (e) {
@@ -313,11 +310,9 @@
             $('#yeemenu-branch-rows').append(row);
             branchIndex++;
         });
-
         $(document).on('click', '.yeemenu-remove-branch', function () {
             $(this).closest('.yeemenu-branch-card').remove();
         });
-
         // --- Restaurant Timings Settings ---
         // Toggle closed
         $(document).on('change', '.yeemenu-closed-toggle', function () {
@@ -334,7 +329,6 @@
                 $block.removeClass('is-closed');
             }
         });
-
         // Add slot
         $(document).on('click', '.yeemenu-add-slot', function () {
             var day = $(this).data('day');
@@ -348,24 +342,17 @@
                 '</div>';
             $container.append(row);
         });
-
         // Remove slot
         $(document).on('click', '.yeemenu-remove-slot', function () {
             $(this).closest('.yeemenu-slot-row').remove();
         });
-
         // --- Top Selling Products Customization Toggle ---
         function toggleTopSellingSettings() {
             var $showCheck = $('#yeemenu_show_top_selling');
             var $customCheck = $('#yeemenu_custom_top_selling');
             var $prodsRow = $('#yeemenu-top-selling-prods-row');
-
-            console.log('YeeMenu Admin: showCheck length', $showCheck.length, 'customCheck length', $customCheck.length);
-
             if ($showCheck.length === 0) return;
-
             var $customRow = $customCheck.closest('tr');
-
             if ($showCheck.is(':checked')) {
                 $customRow.show();
                 if ($customCheck.is(':checked')) {
@@ -383,7 +370,6 @@
         });
         // Initial check
         toggleTopSellingSettings();
-
         // --- Layout Notice ---
         function toggleLayoutNotice() {
             var $layout = $('#yeemenu_layout');

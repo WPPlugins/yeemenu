@@ -4,14 +4,14 @@
  * @package YeeMenu
  */
 
-(function($) {
+(function ($) {
     'use strict';
 
     var YeeMenuAdminOrders = {
         last_id: yeemenu_admin_orders.last_id,
         poll_interval: 30000, // 30 seconds
 
-        init: function() {
+        init: function () {
             this.container = $('#yeemenu-admin-order-notification');
             this.audio = $('#yeemenu-notification-sound')[0];
             this.closeBtn = this.container.find('.yeemenu-notification-close');
@@ -22,14 +22,14 @@
             this.startPolling();
         },
 
-        bindEvents: function() {
+        bindEvents: function () {
             var self = this;
-            this.closeBtn.on('click', function() {
+            this.closeBtn.on('click', function () {
                 self.container.fadeOut();
             });
 
             // Toggle custom date input visibility
-            $('#yeemenu_timeslot_filter').on('change', function() {
+            $('#yeemenu_timeslot_filter').on('change', function () {
                 if ($(this).val() === 'custom') {
                     $('#yeemenu_timeslot_date').show().css('display', 'inline-block');
                 } else {
@@ -38,7 +38,7 @@
             });
 
             // Quick Actions AJAX
-            $(document).on('click', '.yeemenu-quick-action', function(e) {
+            $(document).on('click', '.yeemenu-quick-action', function (e) {
                 e.preventDefault();
                 var $btn = $(this);
                 var orderId = $btn.data('order-id');
@@ -50,7 +50,7 @@
                 if (!confirm(yeemenu_admin_orders.confirm_text || 'Are you sure?')) return;
 
                 $btn.addClass('working').prop('disabled', true);
-                
+
                 $.ajax({
                     url: yeemenu_admin_orders.ajax_url,
                     type: 'POST',
@@ -60,9 +60,9 @@
                         order_id: orderId,
                         status: status
                     },
-                    success: function(response) {
+                    success: function (response) {
                         if (response.success) {
-                            $row.css('background', '#f0fdf4').fadeOut(500, function() {
+                            $row.css('background', '#f0fdf4').fadeOut(500, function () {
                                 $(this).remove();
                             });
                         } else {
@@ -70,7 +70,7 @@
                             $btn.removeClass('working').prop('disabled', false);
                         }
                     },
-                    error: function() {
+                    error: function () {
                         alert('AJAX error.');
                         $btn.removeClass('working').prop('disabled', false);
                     }
@@ -78,14 +78,14 @@
             });
         },
 
-        startPolling: function() {
+        startPolling: function () {
             var self = this;
-            setInterval(function() {
+            setInterval(function () {
                 self.checkNewOrders();
             }, this.poll_interval);
         },
 
-        checkNewOrders: function() {
+        checkNewOrders: function () {
             var self = this;
             $.ajax({
                 url: yeemenu_admin_orders.ajax_url,
@@ -95,7 +95,7 @@
                     nonce: yeemenu_admin_orders.nonce,
                     last_id: self.last_id
                 },
-                success: function(response) {
+                success: function (response) {
                     if (response.success && response.data.new_order) {
                         self.last_id = response.data.last_id;
                         self.showNotification(response.data);
@@ -104,26 +104,26 @@
             });
         },
 
-        showNotification: function(data) {
+        showNotification: function (data) {
             this.container.find('.yeemenu-notification-message').text(data.message);
             this.container.find('.yeemenu-notification-link').attr('href', data.order_url);
             this.container.fadeIn();
 
             if (this.audio) {
-                this.audio.play().catch(function(error) {
-                    console.error('Audio play failed:', error);
+                this.audio.play().catch(function (error) {
+
                 });
             }
 
             // Auto-hide after 10 seconds
             var self = this;
-            setTimeout(function() {
+            setTimeout(function () {
                 self.container.fadeOut();
             }, 10000);
         }
     };
 
-    $(document).ready(function() {
+    $(document).ready(function () {
         YeeMenuAdminOrders.init();
     });
 

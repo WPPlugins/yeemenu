@@ -24,7 +24,7 @@ class Yeemenu_Init
      */
     private static function includes()
     {
-        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-shortcode.php';
+
         require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-reservation.php';
         Yeemenu_Reservation::init();
         if (is_admin()) {
@@ -812,7 +812,7 @@ class Yeemenu_Init
                 $branch_name = $branches[$idx]['name'] ?? $branch_id;
             }
         }
-        ?>
+?>
         <section class="woocommerce-columns woocommerce-columns--boxes col2-set yeemenu-order-details" style="margin-top: 2em;">
             <h2 class="woocommerce-column__title"><?php esc_html_e('Service Type', 'yeemenu'); ?></h2>
             <table class="woocommerce-table woocommerce-table--order-details shop_table order_details">
@@ -854,7 +854,7 @@ class Yeemenu_Init
                 </tbody>
             </table>
         </section>
-        <?php
+    <?php
     }
     /**
      * Display YeeMenu Service details on the Admin Order page (Editable with Toggle).
@@ -893,7 +893,7 @@ class Yeemenu_Init
                 $branch_name = $branches[$idx]['name'] ?? $branch_id;
             }
         }
-        ?>
+    ?>
         <div class="yeemenu-admin-order-details-container">
             <?php wp_nonce_field('yeemenu_save_order_details', 'yeemenu_details_nonce'); ?>
             <?php
@@ -1000,7 +1000,7 @@ class Yeemenu_Init
                 </p>
             </div>
         </div>
-        <?php
+    <?php
     }
     /**
      * Save YeeMenu Service details from Admin.
@@ -1104,7 +1104,7 @@ class Yeemenu_Init
             return;
         }
         $main_color = get_option('yeemenu_main_color', '#E4002B');
-        ?>
+    ?>
         <div style="margin-bottom: 40px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
             <h2
                 style="color: <?php echo esc_attr($main_color); ?>; font-size: 18px; margin: 0 0 16px 0; padding-bottom: 8px; border-bottom: 2px solid <?php echo esc_attr($main_color); ?>;">
@@ -1160,7 +1160,7 @@ class Yeemenu_Init
                 <?php endif; ?>
             </table>
         </div>
-        <?php
+    <?php
     }
 
     /**
@@ -1405,8 +1405,8 @@ class Yeemenu_Init
         if (file_exists($template)) {
             include $template;
         }
-        ?>
-        <?php
+    ?>
+<?php
         $html = ob_get_clean();
         wp_reset_postdata();
         wp_send_json_success(array('html' => $html));
@@ -1534,6 +1534,8 @@ class Yeemenu_Init
                 --yeemenu-main-color-alpha: ' . esc_attr($primary_color) . '33;
                 /* 20% alpha */
             }');
+        wp_enqueue_script('wc-blocks-checkout');
+        wp_enqueue_script('wp-data');
         wp_enqueue_style('yeemenu-material-icons', YEEKIT_MENU_URL . 'assets/css/material-icons.css', array(), YEEKIT_MENU_VERSION);
         wp_enqueue_script('yeemenu-public-js', YEEKIT_MENU_URL . 'assets/js/yeemenu-public.js', array('jquery'), YEEKIT_MENU_VERSION, true);
         $prefs = array();

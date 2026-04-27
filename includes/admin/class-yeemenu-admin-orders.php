@@ -346,14 +346,14 @@ class Yeemenu_Admin_Orders
         // Served Button
         printf(
             '<button type="button" class="button button-small yeemenu-quick-action yeemenu-action-serve" data-order-id="%d" data-status="completed" title="%s"><span class="dashicons dashicons-yes-alt"></span> %s</button>',
-            $order->get_id(),
+            $order->get_id(), //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             esc_attr__('Mark as Served/Completed', 'yeemenu'),
             esc_html__('Served', 'yeemenu')
         );
         // No-show Button
         printf(
             '<button type="button" class="button button-small yeemenu-quick-action yeemenu-action-skip" data-order-id="%d" data-status="cancelled" title="%s"><span class="dashicons dashicons-no-alt"></span> %s</button>',
-            $order->get_id(),
+            $order->get_id(), //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             esc_attr__('Mark as No-show/Cancel', 'yeemenu'),
             esc_html__('Skip', 'yeemenu')
         );
@@ -400,9 +400,9 @@ class Yeemenu_Admin_Orders
             // Currently in the time window
             printf(
                 '<div class="yeemenu-timeslot-col">'
-                . '<span class="yeemenu-timeslot-time">%s</span>'
-                . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--active">%s</span>'
-                . '</div>',
+                    . '<span class="yeemenu-timeslot-time">%s</span>'
+                    . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--active">%s</span>'
+                    . '</div>',
                 esc_html($time_display),
                 esc_html__('Now', 'yeemenu')
             );
@@ -411,9 +411,9 @@ class Yeemenu_Admin_Orders
             $countdown_text = self::format_time_diff($diff);
             printf(
                 '<div class="yeemenu-timeslot-col">'
-                . '<span class="yeemenu-timeslot-time">%s</span>'
-                . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--upcoming">%s %s</span>'
-                . '</div>',
+                    . '<span class="yeemenu-timeslot-time">%s</span>'
+                    . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--upcoming">%s %s</span>'
+                    . '</div>',
                 esc_html($time_display),
                 esc_html__('In', 'yeemenu'),
                 esc_html($countdown_text)
@@ -423,9 +423,9 @@ class Yeemenu_Admin_Orders
             $overdue_text = self::format_time_diff(abs($diff));
             printf(
                 '<div class="yeemenu-timeslot-col">'
-                . '<span class="yeemenu-timeslot-time">%s</span>'
-                . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--overdue">%s %s</span>'
-                . '</div>',
+                    . '<span class="yeemenu-timeslot-time">%s</span>'
+                    . '<span class="yeemenu-timeslot-countdown yeemenu-timeslot--overdue">%s %s</span>'
+                    . '</div>',
                 esc_html($time_display),
                 esc_html($overdue_text),
                 esc_html__('ago', 'yeemenu')
@@ -547,7 +547,7 @@ class Yeemenu_Admin_Orders
         );
 
         // 1. Service Type Filter
-        ?>
+?>
         <select name="yeemenu_service_filter" id="yeemenu_service_filter">
             <option value=""><?php esc_html_e('All Services', 'yeemenu'); ?></option>
             <option value="delivery" <?php selected($current_service, 'delivery'); ?>>
@@ -590,7 +590,7 @@ class Yeemenu_Admin_Orders
         </select>
         <input type="date" name="yeemenu_timeslot_date" id="yeemenu_timeslot_date" value="<?php echo esc_attr($custom_date); ?>"
             style="display: <?php echo esc_attr(($current_timeslot === 'custom') ? 'inline-block' : 'none'); ?>;" />
-        <?php
+<?php
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     /**
@@ -634,7 +634,11 @@ class Yeemenu_Admin_Orders
      */
     public static function handle_legacy_query($query)
     {
+        //phpcs:disable WordPress.Security.NonceVerification.Recommended
         if (!is_admin() || !$query->is_main_query()) {
+            return;
+        }
+        if (!current_user_can('edit_shop_orders')) {
             return;
         }
         if ($query->get('post_type') !== 'shop_order') {
@@ -684,6 +688,7 @@ class Yeemenu_Admin_Orders
         if (!empty($meta_query)) {
             $query->set('meta_query', $meta_query);
         }
+        //phpcs:enable WordPress.Security.NonceVerification.Recommended
     }
     /**
      * Handle Order Sorting and Filtering (HPOS Compatible)
@@ -705,7 +710,7 @@ class Yeemenu_Admin_Orders
             // Nonce is usually handled by WC Table, but we sanitize inputs strictly
         }
         // --- 2. Sorting & Status Logic ---
-        if (!empty($_GET['status']) && strpos($_GET['status'], ',') !== false) {
+        if (!empty($_GET['status']) && strpos($_GET['status'], ',') !== false) { //phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
             $query_vars['status'] = explode(',', sanitize_text_field(wp_unslash($_GET['status'])));
         }
         $orderby = isset($_GET['orderby']) ? sanitize_text_field(wp_unslash($_GET['orderby'])) : '';

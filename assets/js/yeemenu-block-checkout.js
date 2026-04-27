@@ -5,7 +5,7 @@
     const { useDispatch } = window.wp?.data || {};
     const { __ } = wpI18n;
     if (!ExperimentalDiscountsMeta) {
-        console.error("YeeMenu: ExperimentalDiscountsMeta slot not found!");
+
         return;
     }
     const YeeMenuDiscountFill = () => {
@@ -110,7 +110,7 @@
                     }
                 })
                 .catch(error => {
-                    //console.error("YeeMenu sync error:", error);
+
                     setIsSaving(false);
                     setIsEditing(false);
                 });

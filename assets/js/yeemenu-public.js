@@ -19,7 +19,6 @@
         // Move WC mini cart to the end of categories list when scrolling down
         var $miniCart = $('.wc-block-mini-cart');
         var isLayoutRight = $('.yeemenu-layout-right').length > 0;
-
         // Auto-select first service type if none is stored
         var storedServiceType = localStorage.getItem('yeemenu_service_type');
         if (!storedServiceType) {
@@ -35,7 +34,6 @@
                 }
             }
         }
-
         if ($miniCart.length && !isLayoutRight) {
             var $header = $('.yeemenu-header');
             var $cartWrapper = $('<div class="yeemenu-category-item yeemenu-cart-wrapper" style="justify-content: center;"></div>');
@@ -46,7 +44,6 @@
                     // The CSS for .yeemenu-categories-section has top: 0 (or 32/46px with admin bar)
                     var threshold = parseInt($catSection.css('top'), 10) || 0;
                     if (rect.top <= threshold + 1) {
-                        // console.log($miniCart);
                         if (!$miniCart.parent().hasClass('yeemenu-cart-wrapper')) {
                             $miniCart.appendTo($cartWrapper);
                             $('.yeemenu-categories-list').append($cartWrapper);
@@ -62,17 +59,14 @@
             // Trigger once on load to handle initial scroll position
             $(window).trigger('scroll');
         }
-
         // --- RESTAURANT TIMINGS TOGGLE ---
         $(document.body).on('click', '.yeemenu-timings-list-more', function () {
             var $this = $(this);
             var $list = $this.siblings('.yeemenu-timings-list');
-
             // Toggle classes for animation and visibility
             $this.toggleClass('is-expanded');
             $list.toggleClass('is-expanded');
         });
-
         // When add to cart starts loading
         $(document.body).on('adding_to_cart', function (event, $button, data) {
             if ($button && $button.hasClass('yeemenu-product-add-btn')) {
@@ -84,6 +78,10 @@
         // When add to cart finishes successfully
         $(document.body).on('added_to_cart', function (event, fragments, cart_hash, $button) {
             if ($button && $button.hasClass('yeemenu-product-add-btn')) {
+                if (window.wp && wp.data && wp.data.dispatch) {
+                    wp.data.dispatch('wc/store/cart').receiveCart({});
+                    wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+                }
                 // Remove loading state class
                 $button.removeClass('yeemenu-btn-loading');
                 // Change icon to checkmark
@@ -141,7 +139,6 @@
             // We'll clear the category visual state if searching globally, or keep it if business logic requires.
             // Let's keep the category if it's active so we search inside the category.
             //var activeCategory = $('.yeemenu-category-active').closest('.yeemenu-category-item').data('category-slug') || '';
-
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(function () {
                 $grid.css('opacity', '0.5');
@@ -173,13 +170,11 @@
                 });
             }, 500); // 500ms debounce
         });
-
         // Quick View Logic
         $(document).on('click', '.yeemenu-quickview-btn', function (e) {
             e.preventDefault();
             e.stopPropagation();
             var productId = $(this).data('product_id');
-            console.log('YeeMenu: QuickView clicked for product', productId);
             var $modal = $('#yeemenu-quickview-modal');
             var $overlay = $('.yeemenu-quickview-overlay');
             var $body = $('.yeemenu-quickview-body');
@@ -596,6 +591,11 @@
                         $btn.removeClass('yeemenu-btn-loading');
                         $btn.find('.material-icons-outlined').text('done').css('animation', 'none');
                         $(document.body).trigger('wc_fragment_refresh');
+                        $(document.body).trigger('wc_fragments_refreshed');
+                        if (window.wp && wp.data && wp.data.dispatch) {
+                            wp.data.dispatch('wc/store/cart').receiveCart({});
+                            wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+                        }
                         if (response.data.fragments) {
                             $.each(response.data.fragments, function (key, value) {
                                 $(key).replaceWith(value);
@@ -761,7 +761,6 @@
                     }
                 }
             }
-
             if (savedService) {
                 $('.yeemenu-cart-service-selector .yeemenu-service-tab').removeClass('active');
                 $('.yeemenu-cart-service-selector .yeemenu-service-tab[data-service="' + savedService + '"]').addClass('active');
@@ -875,8 +874,6 @@
                 if (val > min) val--;
             }
             $input.val(val);
-            console.log(val);
-            console.log($input);
             localStorage.setItem('yeemenu_guest_count', val);
             yeemenuSyncSession();
         });
@@ -1201,7 +1198,6 @@
             ];
             keys.forEach(key => localStorage.removeItem(key));
         }
-
         // --- TABLE RESERVATION FORM LOGIC ---
         var $resForm = $('#yeemenu-reservation-form');
         if ($resForm.length) {
@@ -1213,7 +1209,6 @@
             var $resWrapper = $resForm.closest('.yeemenu-reservation-wrapper');
             var availableDays = $resWrapper.data('available-days') || [];
             var dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
             // Branch select → show details
             $resForm.on('change', '#yeemenu-res-branch', function () {
                 var $sel = $(this).find(':selected');
@@ -1232,7 +1227,6 @@
                 $detail.find('.branch-card-email').css('display', email ? 'flex' : 'none').find('.email-text').text(email);
                 $detail.slideDown(200);
             });
-
             // Guest count controls
             $resForm.on('click', '.yeemenu-res-guest-btn', function () {
                 var $controls = $(this).closest('.yeemenu-res-guest-controls');
@@ -1240,30 +1234,25 @@
                 var $input = $controls.find('#yeemenu-res-guests');
                 var val = parseInt($input.val()) || 1;
                 var action = $(this).data('action');
-
                 if (action === 'plus' && val < maxGuests) {
                     $input.val(val + 1);
                 } else if (action === 'minus' && val > 1) {
                     $input.val(val - 1);
                 }
             });
-
             // Date change → fetch slots via AJAX
             $resDateInput.on('change', function () {
                 var dateVal = $(this).val();
                 if (!dateVal) return;
                 var d = new Date(dateVal + 'T00:00:00');
                 var dayName = dayNames[d.getDay()];
-
                 if (availableDays.indexOf(dayName) === -1) {
                     var msgClosed = (yeemenu_ajax.i18n && yeemenu_ajax.i18n.closed_on_day) ? yeemenu_ajax.i18n.closed_on_day : 'Closed on this day';
                     $resSlotSelect.html('<option value="">' + msgClosed + '</option>').prop('disabled', true);
                     return;
                 }
-
                 var msgLoading = (yeemenu_ajax.i18n && yeemenu_ajax.i18n.loading) ? yeemenu_ajax.i18n.loading : 'Loading...';
                 $resSlotSelect.html('<option value="">' + msgLoading + '</option>').prop('disabled', true);
-
                 $.ajax({
                     url: yeemenu_ajax.ajax_url,
                     type: 'POST',
@@ -1287,18 +1276,15 @@
                     }
                 });
             });
-
             // Form Submit
             $resForm.on('submit', function (e) {
                 e.preventDefault();
                 $resNotice.hide();
                 var $btnText = $resSubmitBtn.find('.yeemenu-res-btn-text');
                 var $spinner = $resSubmitBtn.find('.wc-block-components-spinner');
-
                 $btnText.hide();
                 $spinner.show();
                 $resSubmitBtn.prop('disabled', true);
-
                 $.ajax({
                     url: yeemenu_ajax.ajax_url,
                     type: 'POST',
@@ -1318,7 +1304,6 @@
                         $btnText.show();
                         $spinner.hide();
                         $resSubmitBtn.prop('disabled', false);
-
                         if (res.success) {
                             $resForm.hide();
                             $resSuccess.find('.yeemenu-success-message').text(res.data.message);
@@ -1336,7 +1321,6 @@
                     }
                 });
             });
-
             // Make Another Reservation
             $(document).on('click', '.yeemenu-reservation-new-btn', function () {
                 $resSuccess.hide();
@@ -1345,7 +1329,6 @@
                 $resSlotSelect.html('<option value="">' + msgSelectFirst + '</option>').prop('disabled', true);
                 $resForm.fadeIn(300);
             });
-
             function showResNotice(msg, type) {
                 $resNotice.text(msg)
                     .removeClass('notice-success notice-error')

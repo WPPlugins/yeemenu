@@ -541,7 +541,7 @@
 }
 
 /* WP Admin Bar Offset */
-.admin-bar .yeemenu-categories-section {
+/* .admin-bar .yeemenu-categories-section {
     top: 32px;
 }
 
@@ -549,7 +549,7 @@
     .admin-bar .yeemenu-categories-section {
         top: 46px;
     }
-}
+} */
 
 .yeemenu-desktop-sidebar {
     display: none;

@@ -587,8 +587,15 @@
 }
 
 @keyframes yeemenu-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
 }
 
 /* Adjust column widths */
@@ -764,4 +771,176 @@
     height: 24px !important;
     line-height: 22px !important;
     padding: 0 8px !important;
+}
+
+.yeemenu-addons-page {
+    max-width: 900px;
+    margin: 0;
+    padding-top: 30px;
+}
+
+.yeemenu-addons-header {
+    margin-bottom: 32px;
+}
+
+.yeemenu-addons-header h2 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 8px 0;
+}
+
+.yeemenu-addons-header p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+}
+
+.yeemenu-addons-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 24px;
+}
+
+.yeemenu-addon-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.yeemenu-addon-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.yeemenu-addon-card-banner {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.yeemenu-addon-card-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background: radial-gradient(circle at 30% 50%, currentColor 0%, transparent 60%),
+        radial-gradient(circle at 70% 80%, currentColor 0%, transparent 50%);
+}
+
+.yeemenu-addon-card-banner .dashicons {
+    font-size: 56px;
+    width: 56px;
+    height: 56px;
+    position: relative;
+    z-index: 1;
+}
+
+.yeemenu-addon-card-body {
+    padding: 24px;
+}
+
+.yeemenu-addon-card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.yeemenu-addon-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+.yeemenu-addon-card-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #475569;
+    margin: 0 0 16px 0;
+}
+
+.yeemenu-addon-features {
+    list-style: none;
+    margin: 0 0 20px 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.yeemenu-addon-features li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #475569;
+}
+
+.yeemenu-addon-features li .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #22c55e;
+}
+
+.yeemenu-addon-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.yeemenu-addon-demo-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #ffffff !important;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.yeemenu-addon-demo-btn:hover {
+    opacity: 0.85;
+    color: #ffffff !important;
+}
+
+.yeemenu-addon-demo-btn .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.yeemenu-addon-learn-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.yeemenu-addon-learn-more:hover {
+    opacity: 0.8;
+}
+
+.yeemenu-addon-learn-more .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
 }

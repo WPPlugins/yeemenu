@@ -25,40 +25,59 @@ if (! defined('ABSPATH')) {
             <?php if ($product->is_type('variable')) : ?>
                 <?php
                 /** @var WC_Product_Variable $product */
-                $variation_attributes = $product->get_variation_attributes();
                 $available_variations = $product->get_available_variations();
                 ?>
-                <div class="yeemenu-variation-selectors" data-variations="<?php echo esc_attr(wp_json_encode($available_variations)); ?>">
-                    <?php foreach ($variation_attributes as $taxonomy => $options) : ?>
-                        <div class="yeemenu-variation-group" data-attribute-name="attribute_<?php echo esc_attr($taxonomy); ?>">
-                            <h4 class="yeemenu-addon-group-title"><?php echo wc_attribute_label($taxonomy, $product); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped 
-                                                                    ?> <span class="yeemenu-required-asterisk">*</span></h4>
-                            <div class="yeemenu-variation-list yeemenu-addon-options-list">
-                                <?php foreach ($options as $option) : ?>
-                                    <div class="yeemenu-addon-option-item">
-                                        <label class="yeemenu-addon-label yeemenu-radio-label">
-                                            <input type="radio" name="yeemenu_attribute_<?php echo esc_attr($taxonomy); ?>" value="<?php echo esc_attr($option); ?>">
-                                            <div class="yeemenu-radio-content">
-                                                <div class="yeemenu-radio-header">
-                                                    <span class="yeemenu-radio-custom"></span>
-                                                    <span class="yeemenu-radio-text">
-                                                        <?php
-                                                        if (taxonomy_exists($taxonomy)) {
-                                                            $term = get_term_by('slug', $option, $taxonomy);
-                                                            echo esc_html($term ? $term->name : $option);
-                                                        } else {
-                                                            echo esc_html($option);
-                                                        }
-                                                        ?>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </label>
+                <div class="yeemenu-variation-selectors">
+                    <h4 class="yeemenu-addon-group-title">
+                        <?php esc_html_e('Options', 'yeemenu'); ?> <span class="yeemenu-required-asterisk">*</span>
+                    </h4>
+                    <div class="yeemenu-variation-list yeemenu-addon-options-list">
+                        <?php foreach ($available_variations as $variation_data) :
+                            $variation = wc_get_product($variation_data['variation_id']);
+                            if (!$variation) continue;
+                            $is_in_stock = $variation->is_in_stock();
+                            // Build variation name from attributes
+                            $attr_values = array();
+                            foreach ($variation_data['attributes'] as $attr_key => $attr_value) {
+                                $taxonomy = str_replace('attribute_', '', $attr_key);
+                                if ($attr_value === '') {
+                                    $attr_values[] = __('Any', 'yeemenu');
+                                } elseif (taxonomy_exists($taxonomy)) {
+                                    $term = get_term_by('slug', $attr_value, $taxonomy);
+                                    $attr_values[] = $term ? $term->name : $attr_value;
+                                } else {
+                                    $attr_values[] = $attr_value;
+                                }
+                            }
+                            $variation_name = implode(' - ', $attr_values);
+                            $variation_price = $variation->get_price();
+                        ?>
+                            <div class="yeemenu-addon-option-item <?php echo !$is_in_stock ? 'yeemenu-out-of-stock' : ''; ?>">
+                                <label class="yeemenu-addon-label yeemenu-radio-label <?php echo !$is_in_stock ? 'yeemenu-out-of-stock' : ''; ?>">
+                                    <input type="radio"
+                                        name="yeemenu_variation_select"
+                                        value="<?php echo esc_attr($variation_data['variation_id']); ?>"
+                                        data-price="<?php echo esc_attr($variation_price); ?>"
+                                        data-attributes="<?php echo esc_attr(wp_json_encode($variation_data['attributes'])); ?>"
+                                        <?php echo !$is_in_stock ? 'disabled' : ''; ?>>
+                                    <div class="yeemenu-radio-content">
+                                        <div class="yeemenu-radio-header">
+                                            <span class="yeemenu-radio-custom"></span>
+                                            <span class="yeemenu-radio-text">
+                                                <?php echo esc_html($variation_name); ?>
+                                                <?php if (!$is_in_stock) : ?>
+                                                    <span class="yeemenu-stock-badge">(<?php esc_html_e('Out of stock', 'yeemenu'); ?>)</span>
+                                                <?php endif; ?>
+                                            </span>
+                                        </div>
+                                        <div class="yeemenu-radio-price">
+                                            <?php echo wp_kses_post(wc_price($variation_price)); ?>
+                                        </div>
                                     </div>
-                                <?php endforeach; ?>
+                                </label>
                             </div>
-                        </div>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
                 <input type="hidden" name="yeemenu_variation_id" value="0">
             <?php endif; ?>

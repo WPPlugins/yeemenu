@@ -2,10 +2,10 @@
 Contributors: addonsorg
 Tags: woocommerce, restaurant, menu, food ordering, dine-in
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.1
 WC requires at least: 4.0
 WC tested up to: 10.6
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,7 +73,12 @@ It instantly marks the WooCommerce order as **Completed** and sends the standard
 
 == Changelog ==
 
-= 1.1.0 =
+= 1.1.2 =
+* Added: **Add-ons & Extensions** section in Settings.
+* Added: **YeeExtra** (Free Add-on) for extra features.
+* Added: **YeePOS** (Free Add-on) for POS system.
+
+= 1.1.1 =
 * Added: **Chef View** quick filter for the admin order list.
 * Added: **Quick Action buttons** (Served/Skip) for one-click status updates.
 * Added: **Advanced Filters** (Service Type, Branch, Time Slot) to the orders table.

@@ -28,7 +28,7 @@ class Yeemenu_Init
         require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-reservation.php';
         Yeemenu_Reservation::init();
         if (is_admin()) {
-            require_once YEEKIT_MENU_PATH . 'includes/admin/class-yeemenu-product-addons.php';
+            require_once YEEKIT_MENU_PATH . 'includes/admin/class-yeemenu-product-label.php';
         }
     }
     /**
@@ -100,10 +100,6 @@ class Yeemenu_Init
         add_filter('woocommerce_email_classes', array(__CLASS__, 'register_custom_emails'));
         // Register Custom Status Transitions for Email System
         add_filter('woocommerce_email_actions', array(__CLASS__, 'register_reservation_email_actions'));
-
-        if (is_admin()) {
-            Yeemenu_Product_Addons::init();
-        }
     }
 
     public static function get_checkout_note($value, $key)

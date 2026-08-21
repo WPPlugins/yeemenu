@@ -3,8 +3,8 @@
 /**
  * Plugin Name: YeeMenu - Restaurant Menu for WooCommerce
  * Description: The Ultimate Restaurant Menu Solution for WooCommerce
- * Version:     1.1.1
- * Author:      addonsorg
+ * Version:     1.1.2
+ * Author:      add-ons.org
  * Requires Plugins: woocommerce
  * Author URI: https://add-ons.org/
  * Tested up to: 6.9

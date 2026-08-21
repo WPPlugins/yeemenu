@@ -26,11 +26,13 @@ class Yeemenu_WC_Settings extends WC_Settings_Page
         add_action('woocommerce_admin_field_yeemenu_stores', array($this, 'render_stores_field'));
         add_action('woocommerce_admin_field_yeemenu_timings', array($this, 'render_timings_field'));
         add_action('woocommerce_admin_field_yeemenu_display', array($this, 'render_display_field'));
+        add_action('woocommerce_admin_field_yeemenu_addons', array($this, 'render_addons_field'));
         // Custom save handlers for complex fields.
         add_action('woocommerce_update_options_' . $this->id, array($this, 'save'));
         add_action('woocommerce_update_options_' . $this->id . '_stores', array($this, 'save_stores'));
         add_action('woocommerce_update_options_' . $this->id . '_timings', array($this, 'save_timings'));
         add_action('woocommerce_update_options_' . $this->id . '_display', array($this, 'save_display'));
+        add_action('woocommerce_update_options_' . $this->id . '_addons', array($this, 'save_addons'));
         parent::__construct();
     }
     /**
@@ -48,6 +50,7 @@ class Yeemenu_WC_Settings extends WC_Settings_Page
             'timings'       => __('Timings', 'yeemenu'),
             'reservations'  => __('Reservations', 'yeemenu'),
             'notifications' => __('Notifications', 'yeemenu'),
+            'addons'        => __('Add-ons', 'yeemenu'),
         );
         return apply_filters('woocommerce_get_sections_' . $this->id, $sections);
     }
@@ -77,6 +80,9 @@ class Yeemenu_WC_Settings extends WC_Settings_Page
                 break;
             case 'notifications':
                 $settings = $this->get_notifications_settings();
+                break;
+            case 'addons':
+                $settings = $this->get_addons_settings();
                 break;
             default:
                 $settings = $this->get_general_settings();
@@ -451,6 +457,19 @@ class Yeemenu_WC_Settings extends WC_Settings_Page
             ),
         );
     }
+    /**
+     * Add-ons settings fields.
+     *
+     * @return array
+     */
+    private function get_addons_settings()
+    {
+        return array(
+            array(
+                'type' => 'yeemenu_addons',
+            ),
+        );
+    }
     // ─── Custom Field Renderers ───────────────────────────────────
     /**
      * Render the Stores custom field (branch repeater).
@@ -618,5 +637,34 @@ class Yeemenu_WC_Settings extends WC_Settings_Page
             delete_option('yeemenu_top_selling_prods');
         }
         //phpcs:enable WordPress.Security.NonceVerification.Missing
+    }
+    // ─── Add-ons Renderer ────────────────────────────────────────
+    /**
+     * Render the Add-ons marketplace field.
+     *
+     * @param array $value Field args.
+     */
+    public function render_addons_field($value)
+    {
+        $template = YEEKIT_MENU_PATH . 'templates/admin/wc-settings-addons.php';
+        if (file_exists($template)) {
+            include $template;
+        }
+    }
+    /**
+     * Save add-ons activation states.
+     */
+    public function save_addons()
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- WC handles nonce.
+        if (!current_user_can('manage_woocommerce')) {
+            return;
+        }
+        $addon_keys = array('yeemenu_addon_yeepos', 'yeemenu_addon_product_addons');
+        foreach ($addon_keys as $key) {
+            $val = isset($_POST[$key]) ? 'yes' : 'no';
+            update_option($key, $val);
+        }
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 }

@@ -250,113 +250,20 @@
         if (savedView === 'list') {
             $('.yeemenu-view-btn[data-view="list"]').click();
         }
-        // Custom Variation Radio Selection
-        $(document).on('change', '.yeemenu-variation-selectors input[type="radio"]', function () {
+        // Custom Variation Radio Selection (flat variation list)
+        $(document).on('change', '.yeemenu-variation-selectors input[name="yeemenu_variation_select"]', function () {
             var $radio = $(this);
             var $container = $radio.closest('.yeemenu-custom-addons');
             // UI styling
             $radio.closest('.yeemenu-variation-list').find('.yeemenu-addon-option-item').removeClass('active');
             $radio.closest('.yeemenu-addon-option-item').addClass('active');
-            matchVariation($container);
-            updateAvailableAttributes($container);
+            // Set variation ID and base price directly from the selected radio
+            var variationId = $radio.val();
+            var variationPrice = parseFloat($radio.data('price')) || 0;
+            $container.find('input[name="yeemenu_variation_id"]').val(variationId);
+            $container.data('base-price', variationPrice);
             updateAddonsPrice($container);
         });
-        // Function to find matching variation and update base price
-        function matchVariation($container) {
-            var $selectors = $container.find('.yeemenu-variation-selectors');
-            var variations = $selectors.data('variations') || [];
-            if (!variations.length) return;
-            // Collect selected attributes
-            var selectedAttrs = {};
-            var allSelected = true;
-            $selectors.find('.yeemenu-variation-group').each(function () {
-                var attrName = $(this).data('attribute-name');
-                var val = $(this).find('input:checked').val() || '';
-                selectedAttrs[attrName] = val;
-                if (val === '') {
-                    allSelected = false;
-                }
-            });
-            // Find matching variation
-            var matchedVariation = null;
-            if (allSelected) {
-                // Find variation where all non-wildcard attributes match
-                matchedVariation = variations.find(function (variation) {
-                    var match = true;
-                    for (var attr in selectedAttrs) {
-                        // variation.attributes[attr] might be "" for "Any {Attribute}"
-                        if (variation.attributes[attr] !== "" && variation.attributes[attr] !== selectedAttrs[attr]) {
-                            match = false;
-                            break;
-                        }
-                    }
-                    return match;
-                });
-            }
-            if (matchedVariation) {
-                $container.find('input[name="yeemenu_variation_id"]').val(matchedVariation.variation_id);
-                // Use display_price or min_price from variation data
-                var price = matchedVariation.display_price;
-                $container.data('base-price', price);
-            } else {
-                $container.find('input[name="yeemenu_variation_id"]').val(0);
-                // Optionally reset to product min price if no match
-            }
-        }
-        // Function to grey out/disable attribute values that don't match current selections
-        function updateAvailableAttributes($container) {
-            var $selectors = $container.find('.yeemenu-variation-selectors');
-            var variations = $selectors.data('variations') || [];
-            if (!variations.length) return;
-            $selectors.find('.yeemenu-variation-group').each(function () {
-                var $group = $(this);
-                var currentAttrName = $group.data('attribute-name');
-                $group.find('.yeemenu-addon-option-item input[type="radio"]').each(function () {
-                    var $radio = $(this);
-                    var radioVal = $radio.val();
-                    // Check if there is ANY variation that matches this radio's value AND other selected attributes
-                    var isPossible = variations.some(function (v) {
-                        // 1. Matches this radio's value (or variation is wildcard for this attr)
-                        if (v.attributes[currentAttrName] !== "" && v.attributes[currentAttrName] !== radioVal) {
-                            return false;
-                        }
-                        // 2. Matches other selections in other groups
-                        var matchOthers = true;
-                        $selectors.find('.yeemenu-variation-group').not($group).each(function () {
-                            var otherAttrName = $(this).data('attribute-name');
-                            var otherVal = $(this).find('input:checked').val();
-                            if (otherVal && v.attributes[otherAttrName] !== "" && v.attributes[otherAttrName] !== otherVal) {
-                                matchOthers = false;
-                                return false; // break loop
-                            }
-                        });
-                        return matchOthers;
-                    });
-                    if (isPossible) {
-                        $radio.prop('disabled', false).closest('.yeemenu-addon-option-item').removeClass('yeemenu-out-of-stock');
-                    } else {
-                        // If it's already checked but now impossible, uncheck it (should rarely happen with radios)
-                        if ($radio.is(':checked')) {
-                            $radio.prop('checked', false).closest('.yeemenu-addon-option-item').removeClass('active');
-                        }
-                        $radio.prop('disabled', true).closest('.yeemenu-addon-option-item').addClass('yeemenu-out-of-stock');
-                    }
-                });
-                // Hide the group if it has 0 or only 1 available option (no choice to be made)
-                var $availableOptions = $group.find('.yeemenu-addon-option-item:not(.yeemenu-out-of-stock)');
-                if ($availableOptions.length <= 1) {
-                    $group.hide();
-                    // If only one, ensure it's selected in the background if nothing is checked
-                    if ($availableOptions.length === 1 && $group.find('input:checked').length === 0) {
-                        var $onlyRadio = $availableOptions.find('input');
-                        $onlyRadio.prop('checked', true);
-                        $onlyRadio.closest('.yeemenu-addon-option-item').addClass('active');
-                    }
-                } else {
-                    $group.show();
-                }
-            });
-        }
         // Custom Add-ons: Live Price Calculation
         function updateAddonsPrice($container) {
             var basePrice = parseFloat($container.data('base-price')) || 0;
@@ -463,16 +370,11 @@
         $(document).on('yeemenu_quickview_loaded', function (e, $body) {
             var $addonsContainer = $body.find('.yeemenu-custom-addons');
             if ($addonsContainer.length) {
-                // Auto-select if only one option in a group
-                $addonsContainer.find('.yeemenu-variation-group').each(function () {
-                    var $radios = $(this).find('input[type="radio"]:not(:disabled)');
-                    if ($radios.length === 1) {
-                        $radios.prop('checked', true);
-                        $radios.closest('.yeemenu-addon-option-item').addClass('active');
-                    }
-                });
-                matchVariation($addonsContainer);
-                updateAvailableAttributes($addonsContainer);
+                // Auto-select variation if only one available
+                var $variationRadios = $addonsContainer.find('input[name="yeemenu_variation_select"]:not(:disabled)');
+                if ($variationRadios.length === 1) {
+                    $variationRadios.prop('checked', true).trigger('change');
+                }
                 updateAddonsPrice($addonsContainer);
             }
         });
@@ -574,14 +476,18 @@
                 slot: localStorage.getItem('yeemenu_preorder_slot') || '',
                 guest_count: localStorage.getItem('yeemenu_guest_count') || '1'
             };
-            // Inject selected attributes for WooCommerce validation (crucial for "Any Size" wildcards)
-            $container.find('.yeemenu-variation-selectors .yeemenu-variation-group').each(function () {
-                var attrName = $(this).data('attribute-name');
-                var val = $(this).find('input:checked').val() || '';
-                if (attrName && val) {
-                    ajaxData[attrName] = val;
+            // Inject selected attributes for WooCommerce validation
+            var $selectedVariation = $container.find('input[name="yeemenu_variation_select"]:checked');
+            if ($selectedVariation.length) {
+                var attrs = $selectedVariation.data('attributes');
+                if (attrs && typeof attrs === 'object') {
+                    for (var attrName in attrs) {
+                        if (attrs[attrName]) {
+                            ajaxData[attrName] = attrs[attrName];
+                        }
+                    }
                 }
-            });
+            }
             $.ajax({
                 url: yeemenu_ajax.ajax_url,
                 type: 'POST',

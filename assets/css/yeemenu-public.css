@@ -869,6 +869,7 @@
     color: #64748b;
     transition: all 0.2s ease;
     z-index: 10;
+    padding: 0 !important;
 }
 
 .yeemenu-quickview-close:hover {
@@ -976,12 +977,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
 }
 
 .yeemenu-radio-header {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex: 1;
 }
 
 .yeemenu-radio-custom,
@@ -2806,6 +2809,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    color: #475569;
+}
+
+.yeemenu-container .yeemenu-service-tab-btn.active {
+    color: var(--yeemenu-main-color);
 }
 
 .yeemenu-container .yeemenu-service-tab-icon {
@@ -3041,6 +3049,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    color: #1d2327;
 }
 
 .yeemenu-container .yeemenu-guest-btn:hover {

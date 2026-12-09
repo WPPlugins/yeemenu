@@ -3,11 +3,11 @@
 /**
  * Plugin Name: YeeMenu - Restaurant Menu for WooCommerce
  * Description: The Ultimate Restaurant Menu Solution for WooCommerce
- * Version:     1.1.2
+ * Version:     1.1.3
  * Author:      add-ons.org
  * Requires Plugins: woocommerce
  * Author URI: https://add-ons.org/
- * Tested up to: 6.9
+ * Tested up to: 7.2
  * WC requires at least: 4.0
  * WC tested up to: 10.6
  * License: GPL v2 or later
@@ -54,6 +54,7 @@ final class Yeemenu_Load
         add_action('woocommerce_loaded', array($this, 'load_after'));
         register_deactivation_hook(__FILE__, array($this, 'deactivate'));
         add_action('before_woocommerce_init', array($this, 'declare_hpos_compatibility'));
+        require_once YEEKIT_MENU_PATH . 'yeekit/document.php';
     }
     public function load_after()
     {

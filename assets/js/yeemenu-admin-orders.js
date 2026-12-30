@@ -16,9 +16,12 @@
             this.audio = $('#yeemenu-notification-sound')[0];
             this.closeBtn = this.container.find('.yeemenu-notification-close');
 
+            // The buttons and filters of the orders list work with or without the new order alert.
+            this.bindEvents();
+
+            // No alert box on the page: the alert is switched off, nothing to poll for.
             if (!this.container.length) return;
 
-            this.bindEvents();
             this.startPolling();
         },
 

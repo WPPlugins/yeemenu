@@ -48,7 +48,7 @@ class Yeemenu_Blocks implements IntegrationInterface
                 'wc-blocks-checkout',
                 'wc-settings'
             ),
-            time(),
+            YEEKIT_MENU_VERSION,
             true
         );
         wp_localize_script('yeemenu-block-checkout', 'yeemenuBlockData', $this->get_script_data());
@@ -90,14 +90,15 @@ class Yeemenu_Blocks implements IntegrationInterface
             'formatted_slot' => $formatted_slot,
             'guest_count' => $guest_count,
             'selected_branch_name' => $branch_name, // Direct name if needed
-            'branches' => get_option('yeemenu_store_branches', array()),
+            'branches' => self::get_public_branches(),
             'slots' => $slots,
             'settings' => array(
-                'main_color' => get_option('yeemenu_main_color', '#E4002B'),
-                'enable_delivery' => get_option('yeemenu_enable_delivery', true),
-                'enable_takeaway' => get_option('yeemenu_enable_takeaway', true),
-                'enable_dinein' => get_option('yeemenu_enable_dinein', true),
-                'dinein_guest_count' => get_option('yeemenu_dinein_guest_count', "yes")
+                'main_color' => sanitize_hex_color(get_option('yeemenu_main_color', '#E4002B')) ?: '#E4002B',
+                // Real booleans: the strings "yes" and "no" are both truthy in JavaScript.
+                'enable_delivery' => Yeemenu_Init::is_enabled('yeemenu_enable_delivery'),
+                'enable_takeaway' => Yeemenu_Init::is_enabled('yeemenu_enable_takeaway'),
+                'enable_dinein' => Yeemenu_Init::is_enabled('yeemenu_enable_dinein'),
+                'dinein_guest_count' => Yeemenu_Init::is_enabled('yeemenu_dinein_guest_count')
             ),
             'labels' => array(
                 'title' => __('Service', 'yeemenu'),
@@ -113,8 +114,36 @@ class Yeemenu_Blocks implements IntegrationInterface
                 'error_service' => __('Please select a service type.', 'yeemenu'),
                 'error_location' => __('Please choose a Store Location.', 'yeemenu'),
                 'error_time' => __('Please select a Preferred Time Slot.', 'yeemenu'),
+                'complete' => __('Complete Your Order Details', 'yeemenu'),
+                'choose_service' => __('-- Choose a service type --', 'yeemenu'),
+                'choose_store' => __('-- Choose a store --', 'yeemenu'),
+                'choose_slot' => __('-- Select a time slot --', 'yeemenu'),
+                'cancel' => __('Cancel', 'yeemenu'),
+                'save' => __('Save Details', 'yeemenu'),
+                'saving' => __('Saving...', 'yeemenu'),
             )
         );
+    }
+
+    /**
+     * The enabled branches for the checkout panel: index => name. (The whole option, with the address,
+     * phone and e-mail of every branch, disabled ones included, was printed in the page before 1.2.0.)
+     *
+     * @return array
+     */
+    private static function get_public_branches()
+    {
+        $branches = array();
+        foreach (Yeemenu_Init::get_enabled_branches() as $id => $branch) {
+            if ('main_branch' === $id) {
+                continue;
+            }
+            $branches[str_replace('branch_', '', $id)] = array(
+                'name' => $branch['name'],
+                'enabled' => 'yes',
+            );
+        }
+        return $branches;
     }
 
     /**

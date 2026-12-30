@@ -47,9 +47,19 @@ class Yeemenu_Admin_Orders
      */
     public static function enqueue_admin_assets()
     {
-        // Only load if the new order alert is enabled
-        if (get_option('yeemenu_notify_admin_new_order', 'yes') !== 'yes') {
+        // Only for people who work with orders (before 1.2.0 every user of the dashboard polled the server for new orders).
+        if (!current_user_can('edit_shop_orders')) {
             return;
+        }
+        // With the new order alert switched off the script is still needed on the orders list: it runs the
+        // Served / Skip buttons and the "Custom Date" filter (they did nothing while the alert was off).
+        $alert = get_option('yeemenu_notify_admin_new_order', 'yes') === 'yes';
+        if (!$alert) {
+            $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+            $screen_id = $screen ? $screen->id : '';
+            if (!in_array($screen_id, array('woocommerce_page_wc-orders', 'edit-shop_order'), true)) {
+                return;
+            }
         }
 
         wp_enqueue_style('yeemenu-admin-orders', YEEKIT_MENU_URL . 'assets/css/yeemenu-admin-orders.css', array(), YEEKIT_MENU_VERSION);
@@ -72,9 +82,15 @@ class Yeemenu_Admin_Orders
      */
     private static function get_latest_order_id()
     {
+        // Real orders only: no refunds, and not the drafts the block checkout creates while a customer is
+        // still filling in the form (they made the "new order" sound ring too early).
+        $statuses = array_diff(array_keys(wc_get_order_statuses()), array('wc-checkout-draft'));
         $args = array(
+            'type' => 'shop_order',
+            'status' => array_values($statuses),
             'limit' => 1,
-            'orderby' => 'date',
+            // The newest order is the one with the highest number (an imported or re-dated order can carry any date).
+            'orderby' => 'ID',
             'order' => 'DESC',
             'return' => 'ids',
         );
@@ -87,10 +103,13 @@ class Yeemenu_Admin_Orders
     public static function ajax_check_new_orders()
     {
         check_ajax_referer('yeemenu_admin_orders_nonce', 'nonce');
+        if (!current_user_can('edit_shop_orders')) {
+            wp_send_json_error(array('message' => __('Permission denied.', 'yeemenu')));
+        }
         $last_id = isset($_POST['last_id']) ? absint($_POST['last_id']) : 0;
         $current_latest = self::get_latest_order_id();
-        if ($current_latest > $last_id) {
-            $order = wc_get_order($current_latest);
+        $order = ($current_latest > $last_id) ? wc_get_order($current_latest) : false;
+        if ($order) {
             wp_send_json_success(
                 array(
                     'new_order' => true,
@@ -109,7 +128,7 @@ class Yeemenu_Admin_Orders
     public static function render_admin_audio_notification()
     {
         // Only load if the new order alert is enabled
-        if (get_option('yeemenu_notify_admin_new_order', 'yes') !== 'yes') {
+        if (get_option('yeemenu_notify_admin_new_order', 'yes') !== 'yes' || !current_user_can('edit_shop_orders')) {
             return;
         }
 
@@ -125,11 +144,11 @@ class Yeemenu_Admin_Orders
     {
         check_ajax_referer('yeemenu_admin_orders_nonce', 'nonce');
 
-        if (!current_user_can('manage_woocommerce')) {
+        $order_id = isset($_POST['order_id']) ? absint($_POST['order_id']) : 0;
+        if (!current_user_can('manage_woocommerce') || ($order_id && !current_user_can('edit_shop_order', $order_id))) {
             wp_send_json_error(array('message' => __('Permission denied.', 'yeemenu')));
         }
 
-        $order_id = isset($_POST['order_id']) ? absint($_POST['order_id']) : 0;
         $status = isset($_POST['status']) ? sanitize_text_field(wp_unslash($_POST['status'])) : '';
 
         if (!$order_id || !$status) {
@@ -386,7 +405,7 @@ class Yeemenu_Admin_Orders
             echo '<span class="yeemenu-col-badge yeemenu-col-badge--empty">—</span>';
             return;
         }
-        $now = current_time('timestamp');
+        $now = Yeemenu_Init::now();
         $diff = $slot_timestamp - $now;
         // Format the displayed time
         $time_format = get_option('time_format', 'H:i');
@@ -770,9 +789,10 @@ class Yeemenu_Admin_Orders
         //phpcs:disable WordPress.Security.NonceVerification.Recommended -- Get route is safe
         switch ($filter) {
             case 'today':
-                return current_time('Y-m-d');
+                // The same clock as the time slots themselves (Yeemenu_Init::now() is the site's local time).
+                return gmdate('Y-m-d', Yeemenu_Init::now());
             case 'tomorrow':
-                return gmdate('Y-m-d', strtotime('+1 day', current_time('timestamp')));
+                return gmdate('Y-m-d', Yeemenu_Init::now() + DAY_IN_SECONDS);
             case 'custom':
                 if (!empty($_GET['yeemenu_timeslot_date'])) {
                     $date = sanitize_text_field(wp_unslash($_GET['yeemenu_timeslot_date']));

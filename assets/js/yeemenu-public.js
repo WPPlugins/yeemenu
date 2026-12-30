@@ -19,21 +19,44 @@
         // Move WC mini cart to the end of categories list when scrolling down
         var $miniCart = $('.wc-block-mini-cart');
         var isLayoutRight = $('.yeemenu-layout-right').length > 0;
+        // The "choose a service type" popup is still to be shown: it asks, nothing is preselected behind it.
+        // (Before 1.2.0 the first service type was stored right here, so the popup never opened.)
+        function yeemenuServiceModalPending() {
+            return $('#yeemenu-service-modal').length > 0
+                && !localStorage.getItem('yeemenu_modal_dismissed')
+                && !localStorage.getItem('yeemenu_service_type');
+        }
         // Auto-select first service type if none is stored
-        var storedServiceType = localStorage.getItem('yeemenu_service_type');
-        if (!storedServiceType) {
+        function yeemenuAutoSelectService() {
+            var stored = localStorage.getItem('yeemenu_service_type');
+            if (stored || yeemenuServiceModalPending()) {
+                return stored || '';
+            }
             var $firstTab = $('.yeemenu-cart-service-selector .yeemenu-service-tab').first();
             if ($firstTab.length === 0) {
                 $firstTab = $('.yeemenu-service-tab').first(); // fallback to any service tab
             }
             if ($firstTab.length) {
-                storedServiceType = $firstTab.data('service') || '';
-                if (storedServiceType) {
-                    localStorage.setItem('yeemenu_service_type', storedServiceType);
-                    $(document.body).trigger('yeemenu_service_changed', [storedServiceType]);
+                stored = $firstTab.data('service') || '';
+                if (stored) {
+                    localStorage.setItem('yeemenu_service_type', stored);
+                    $(document.body).trigger('yeemenu_service_changed', [stored]);
                 }
             }
+            return stored || '';
         }
+        // Tell WooCommerce (cart fragments, the Mini-Cart block) that the cart changed.
+        function yeemenuCartChanged(fragments, cartHash) {
+            if (fragments) {
+                $(document.body).trigger('added_to_cart', [fragments, cartHash || '', null]);
+            }
+            try {
+                if (window.wp && wp.data && wp.data.select && wp.data.dispatch && wp.data.select('wc/store/cart')) {
+                    wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
+                }
+            } catch (err) { /* the block cart store is not on this page */ }
+        }
+        var storedServiceType = yeemenuAutoSelectService();
         if ($miniCart.length && !isLayoutRight) {
             var $header = $('.yeemenu-header');
             var $cartWrapper = $('<div class="yeemenu-category-item yeemenu-cart-wrapper" style="justify-content: center;"></div>');
@@ -78,10 +101,7 @@
         // When add to cart finishes successfully
         $(document.body).on('added_to_cart', function (event, fragments, cart_hash, $button) {
             if ($button && $button.hasClass('yeemenu-product-add-btn')) {
-                if (window.wp && wp.data && wp.data.dispatch) {
-                    wp.data.dispatch('wc/store/cart').receiveCart({});
-                    wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
-                }
+                yeemenuCartChanged(null);
                 // Remove loading state class
                 $button.removeClass('yeemenu-btn-loading');
                 // Change icon to checkmark
@@ -102,7 +122,7 @@
             var categorySlug = $this.data('category-slug');
             var categoryName = $this.find('.yeemenu-category-name').text();
             var $grid = $('.yeemenu-products-grid');
-            var limit = $grid.data('limit') || 10;
+            var limit = $grid.data('limit') || -1;
             // Handle active class state
             $('.yeemenu-category-icon').removeClass('yeemenu-category-active');
             $this.find('.yeemenu-category-icon').addClass('yeemenu-category-active');
@@ -117,6 +137,7 @@
                     action: 'yeemenu_filter_products',
                     nonce: yeemenu_ajax.nonce,
                     category: categorySlug,
+                    base_category: $grid.data('category') || '',
                     limit: limit
                 },
                 success: function (response) {
@@ -134,7 +155,7 @@
         $('.yeemenu-search-input').on('input', function (e) {
             var searchQuery = $(this).val();
             var $grid = $('.yeemenu-products-grid');
-            var limit = $grid.data('limit') || 10;
+            var limit = $grid.data('limit') || -1;
             // Optional: get current active category to filter *within* it, or clear it.
             // We'll clear the category visual state if searching globally, or keep it if business logic requires.
             // Let's keep the category if it's active so we search inside the category.
@@ -155,7 +176,9 @@
                     data: {
                         action: 'yeemenu_filter_products',
                         nonce: yeemenu_ajax.nonce,
-                        //category: activeCategory,
+                        // An empty search shows the active tab again.
+                        category: searchQuery.trim().length > 0 ? '' : ($('.yeemenu-category-active').closest('.yeemenu-category-item').data('category-slug') || ''),
+                        base_category: $grid.data('category') || '',
                         search: searchQuery,
                         limit: limit
                     },
@@ -202,7 +225,7 @@
                         // Custom event to initialize Add-ons after HTML is rendered
                         $(document).trigger('yeemenu_quickview_loaded', [$body]);
                     } else {
-                        $body.html('<p>' + (response.data.message || yeemenu_ajax.i18n.error_loading) + '</p>');
+                        $body.empty().append($('<p></p>').text((response.data && response.data.message) || yeemenu_ajax.i18n.error_loading));
                     }
                 },
                 error: function () {
@@ -220,15 +243,19 @@
         $(document).on('click', '.yeemenu-qty-btn.plus', function (e) {
             e.preventDefault();
             var $input = $(this).siblings('.yeemenu-qty-input');
-            $input.val(parseInt($input.val()) + 1);
+            $input.val((parseInt($input.val(), 10) || 0) + 1).trigger('change');
         });
         $(document).on('click', '.yeemenu-qty-btn.minus', function (e) {
             e.preventDefault();
             var $input = $(this).siblings('.yeemenu-qty-input');
             var val = parseInt($input.val()) - 1;
             if (val >= 1) {
-                $input.val(val);
+                $input.val(val).trigger('change');
             }
+        });
+        // The button shows the price of the chosen quantity
+        $(document).on('change input', '.yeemenu-custom-addons .yeemenu-qty-input', function () {
+            updateAddonsPrice($(this).closest('.yeemenu-custom-addons'));
         });
         // Grid/List View Toggle
         $('.yeemenu-view-btn').on('click', function () {
@@ -283,7 +310,11 @@
                     }
                 });
             });
-            var totalPrice = basePrice + addonsPrice;
+            var quantity = parseInt($container.find('.yeemenu-qty-input').val(), 10);
+            if (!quantity || quantity < 1) {
+                quantity = 1;
+            }
+            var totalPrice = (basePrice + addonsPrice) * quantity;
             var totalPriceHtml = yeemenu_format_money(totalPrice);
             $container.find('.yeemenu-calculated-price').html(totalPriceHtml);
             // Validation check to enable/disable button
@@ -327,7 +358,17 @@
         function yeemenu_format_money(amount) {
             var symbol = yeemenu_ajax.currency_symbol || '$';
             var pos = yeemenu_ajax.currency_pos || 'left';
-            var formatted = parseFloat(amount).toFixed(2);
+            // Decimals and separators of WooCommerce > Settings > General > Currency options.
+            var decimals = parseInt(yeemenu_ajax.currency_decimals, 10);
+            if (isNaN(decimals) || decimals < 0) decimals = 2;
+            var decimalSep = (typeof yeemenu_ajax.currency_decimal_sep === 'string') ? yeemenu_ajax.currency_decimal_sep : '.';
+            var thousandSep = (typeof yeemenu_ajax.currency_thousand_sep === 'string') ? yeemenu_ajax.currency_thousand_sep : ',';
+            var parts = (parseFloat(amount) || 0).toFixed(decimals).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousandSep);
+            var formatted = parts.length > 1 ? parts[0] + decimalSep + parts[1] : parts[0];
+            // Text, not HTML: the result is put into the page with .html().
+            symbol = $('<span></span>').text(symbol).html();
+            formatted = $('<span></span>').text(formatted).html();
             if (pos === 'left') return symbol + formatted;
             if (pos === 'right') return formatted + symbol;
             if (pos === 'left_space') return symbol + ' ' + formatted;
@@ -399,22 +440,17 @@
             var addonData = [];
             $addonsContainer.find('.yeemenu-addon-group-frontend').each(function () {
                 var $group = $(this);
-                var groupName = $group.find('.yeemenu-addon-group-title').text().trim();
                 $group.find('.yeemenu-addon-option-item > .yeemenu-addon-label > input:checked').each(function () {
                     var $optionInput = $(this);
                     var $wrapper = $optionInput.closest('.yeemenu-addon-option-frontend-wrapper');
                     var $sizeInput = $wrapper.find('.yeemenu-addon-sizes-frontend input[type="radio"]:checked');
+                    // Only the ids are sent: the server reads names and prices from the product.
                     var item = {
-                        id: $optionInput.val(),
-                        price: parseFloat($optionInput.data('price')) || 0,
-                        name: $optionInput.data('name'),
-                        group_name: groupName
+                        id: $optionInput.val()
                     };
                     if ($sizeInput.length > 0) {
                         item.size = {
-                            id: $sizeInput.val(),
-                            name: $sizeInput.data('name'),
-                            price: parseFloat($sizeInput.data('price')) || 0
+                            id: $sizeInput.val()
                         };
                     }
                     addonData.push(item);
@@ -422,11 +458,20 @@
             });
             $addonsContainer.find('input[name="yeemenu_addons_json"]').val(JSON.stringify(addonData));
         });
-        $(document).on("click", '.yeemenu-header .wc-block-mini-cart', function (e) {
+        // The cart button stands in the header, or next to the categories in the Full Width layout.
+        $(document).on("click", '.yeemenu-header .wc-block-mini-cart, .yeemenu-cart-wrapper .wc-block-mini-cart', function (e) {
             $('body').addClass('yeemenu-cart-open');
         })
+        // Closing the cart drawer: a click beside it, its close button, or the Escape key.
         $(document).on("click", '.wc-block-components-drawer__screen-overlay', function (e) {
-            $('body').removeClass('yeemenu-cart-open');
+            if ($(e.target).closest('.wc-block-components-drawer').length === 0 || $(e.target).closest('.wc-block-components-drawer__close').length > 0) {
+                $('body').removeClass('yeemenu-cart-open');
+            }
+        })
+        $(document).on("keydown", function (e) {
+            if (e.key === 'Escape') {
+                $('body').removeClass('yeemenu-cart-open');
+            }
         })
         // Unified Custom Add to Cart AJAX
         $(document).on('click', '.yeemenu-custom-addons .yeemenu-custom-add-to-cart', function (e) {
@@ -440,22 +485,17 @@
             var addonData = [];
             $container.find('.yeemenu-addon-group-frontend').each(function () {
                 var $group = $(this);
-                var groupName = $group.find('.yeemenu-addon-group-title').text().trim();
                 $group.find('.yeemenu-addon-option-item > .yeemenu-addon-label > input:checked').each(function () {
                     var $optionInput = $(this);
                     var $wrapper = $optionInput.closest('.yeemenu-addon-option-frontend-wrapper');
                     var $sizeInput = $wrapper.find('.yeemenu-addon-sizes-frontend input[type="radio"]:checked');
+                    // Only the ids are sent: the server reads names and prices from the product.
                     var item = {
-                        id: $optionInput.val(),
-                        price: parseFloat($optionInput.data('price')) || 0,
-                        name: $optionInput.data('name'),
-                        group_name: groupName
+                        id: $optionInput.val()
                     };
                     if ($sizeInput.length > 0) {
                         item.size = {
-                            id: $sizeInput.val(),
-                            name: $sizeInput.data('name'),
-                            price: parseFloat($sizeInput.data('price')) || 0
+                            id: $sizeInput.val()
                         };
                     }
                     addonData.push(item);
@@ -496,36 +536,33 @@
                     if (response.success) {
                         $btn.removeClass('yeemenu-btn-loading');
                         $btn.find('.material-icons-outlined').text('done').css('animation', 'none');
-                        $(document.body).trigger('wc_fragment_refresh');
-                        $(document.body).trigger('wc_fragments_refreshed');
-                        if (window.wp && wp.data && wp.data.dispatch) {
-                            wp.data.dispatch('wc/store/cart').receiveCart({});
-                            wp.data.dispatch('wc/store/cart').invalidateResolutionForStore();
-                        }
                         if (response.data.fragments) {
                             $.each(response.data.fragments, function (key, value) {
                                 $(key).replaceWith(value);
                             });
                         }
+                        // The standard WooCommerce event (cart fragments, Mini-Cart block), then our own UI refresh.
+                        yeemenuCartChanged(response.data.fragments || {}, response.data.cart_hash);
+                        $(document.body).trigger('wc_fragments_refreshed');
                         setTimeout(function () {
                             $('#yeemenu-quickview-modal, .yeemenu-quickview-overlay').hide();
                             $('body').css('overflow', '');
                         }, 1000);
                     } else {
-                        alert(response.data.message || yeemenu_ajax.i18n.error_add_cart);
+                        alert((response.data && response.data.message) || yeemenu_ajax.i18n.error_add_cart);
                         $btn.prop('disabled', false).removeClass('yeemenu-btn-loading');
                         $btn.find('.material-icons-outlined').text('add_shopping_cart').css('animation', 'none');
                     }
                 },
                 error: function () {
-                    alert(yeemenu_ajax.i18n.server_error);
+                    alert(yeemenu_ajax.i18n.server_error || yeemenu_ajax.i18n.error_server);
                     $btn.prop('disabled', false).removeClass('yeemenu-btn-loading');
                     $btn.find('.material-icons-outlined').text('add_shopping_cart').css('animation', 'none');
                 }
             });
         });
         // Service Type Modal Logic
-        var storedServiceType = localStorage.getItem('yeemenu_service_type');
+        storedServiceType = localStorage.getItem('yeemenu_service_type');
         var modalDismissed = localStorage.getItem('yeemenu_modal_dismissed');
         var $serviceModal = $('#yeemenu-service-modal');
         var $serviceOverlay = $('#yeemenu-service-overlay');
@@ -543,6 +580,11 @@
             $serviceOverlay.hide();
             $('body').css('overflow', '');
             localStorage.setItem('yeemenu_modal_dismissed', '1');
+            // Closed without choosing: fall back to the first service type, as the cart shows it.
+            if (yeemenuAutoSelectService()) {
+                yeemenuRestoreServiceUI();
+                yeemenuSyncSession();
+            }
         });
         // Helper to sync service state to WooCommerce session
         function yeemenuSyncSession() {
@@ -654,19 +696,25 @@
                 $('#yeemenu-modal-store-address').slideUp(200);
             }
         });
+        // WooCommerce first shows the copy of the cart it keeps in the browser. The cart of the menu page has parts
+        // that depend on the hour (open or closed, the time slots still free), so ask for a fresh copy once per page load.
+        var yeemenuFreshCart = function () {
+            if ($('.yeemenu-sidebar-cart').length && $('.yeemenu-sidebar-cart .wc-block-components-order-summary-item, .yeemenu-sidebar-cart .woocommerce-mini-cart-item').length) {
+                $(document.body).trigger('wc_fragment_refresh');
+            }
+        };
+        if (document.readyState === 'complete') {
+            // This code can run after the page has finished loading (a late or deferred script).
+            setTimeout(yeemenuFreshCart, 50);
+        } else {
+            $(window).on('load', yeemenuFreshCart);
+        }
         // Whenever cart fragments update, make sure the right service tab is visually active if it exists
         $(document.body).on('wc_fragments_refreshed wc_fragments_loaded updated_wc_div', function () {
-            var savedService = localStorage.getItem('yeemenu_service_type');
-            if (!savedService) {
-                var $firstTab = $('.yeemenu-cart-service-selector .yeemenu-service-tab').first();
-                if ($firstTab.length) {
-                    savedService = $firstTab.data('service') || '';
-                    if (savedService) {
-                        localStorage.setItem('yeemenu_service_type', savedService);
-                        $(document.body).trigger('yeemenu_service_changed', [savedService]);
-                    }
-                }
-            }
+            yeemenuRestoreServiceUI();
+        });
+        function yeemenuRestoreServiceUI() {
+            var savedService = yeemenuAutoSelectService();
             if (savedService) {
                 $('.yeemenu-cart-service-selector .yeemenu-service-tab').removeClass('active');
                 $('.yeemenu-cart-service-selector .yeemenu-service-tab[data-service="' + savedService + '"]').addClass('active');
@@ -717,13 +765,13 @@
                     $('.yeemenu-guest-count-wrapper').show();
                     var savedCount = localStorage.getItem('yeemenu_guest_count');
                     if (savedCount) {
-                        $('.yeemenu-guest-count').val(savedCount);
+                        $('.yeemenu-guest-count-input').val(savedCount);
                     }
                 } else {
                     $('.yeemenu-guest-count-wrapper').hide();
                 }
             }
-        });
+        }
         // Handle branch selection in mini cart and checkout
         $(document).on('change', '.yeemenu-cart-branch-select', function () {
             var selectedBranch = $(this).val();
@@ -770,8 +818,9 @@
         // Guest count buttons
         $(document).on('click', '.yeemenu-guest-btn', function (e) {
             e.preventDefault();
-            var $input = $(this).closest(".yeemenu-guest-controls").find('#yeemenu-checkout-guest-count');
-            var val = parseInt($input.val()) || 1;
+            // The field of the cart sidebar and the one of the checkout page (they have different ids).
+            var $input = $(this).closest(".yeemenu-guest-controls").find('.yeemenu-guest-count-input');
+            var val = parseInt($input.val(), 10) || 1;
             var min = parseInt($input.attr('min')) || 1;
             var max = parseInt($input.attr('max')) || 20;
             if ($(this).hasClass('yeemenu-guest-plus')) {
@@ -779,7 +828,7 @@
             } else if ($(this).hasClass('yeemenu-guest-minus')) {
                 if (val > min) val--;
             }
-            $input.val(val);
+            $('.yeemenu-guest-count-input').val(val);
             localStorage.setItem('yeemenu_guest_count', val);
             yeemenuSyncSession();
         });
@@ -794,10 +843,19 @@
             }
         });
         // Handle confirmation
-        $('.yeemenu-service-confirm').on('click', function () {
-            var selectedService = $('.yeemenu-service-tab.active').data('service');
-            var selectedBranch = $('#yeemenu-branch-select').val();
+        $('.yeemenu-service-confirm').on('click', function (e) {
+            e.preventDefault();
+            // The tab chosen in the popup (not the one of the cart sidebar, which comes first in the page).
+            var selectedService = $serviceModal.find('.yeemenu-service-tab.active').data('service');
+            var $branchSelect = $serviceModal.find('#yeemenu-branch-select');
+            var selectedBranch = $branchSelect.val() || '';
             if (selectedService) {
+                if ((selectedService === 'takeaway' || selectedService === 'dine_in') && $branchSelect.length && !selectedBranch) {
+                    // A store must be chosen for Takeaway and Dine-In.
+                    $branchSelect.addClass('yeemenu-shake').trigger('focus');
+                    setTimeout(function () { $branchSelect.removeClass('yeemenu-shake'); }, 600);
+                    return;
+                }
                 localStorage.setItem('yeemenu_service_type', selectedService);
                 localStorage.setItem('yeemenu_modal_dismissed', '1');
                 if (selectedService === 'takeaway' || selectedService === 'dine_in') {
@@ -806,6 +864,9 @@
                 $serviceModal.hide();
                 $serviceOverlay.hide();
                 $('body').css('overflow', '');
+                // Show the choice in the cart sidebar too.
+                yeemenuRestoreServiceUI();
+                $(document.body).trigger('yeemenu_service_changed', [selectedService]);
                 yeemenuSyncSession();
             }
         });
@@ -952,15 +1013,15 @@
                         $btn.removeClass('wc-block-components-totals-coupon__button--loading');
                         if (noteText) {
                             $btn.addClass('yeemenu-btn-remove-note');
-                            $btn.find('.wc-block-components-button__text').text('REMOVE');
+                            $btn.find('.wc-block-components-button__text').text((yeemenu_ajax.i18n && yeemenu_ajax.i18n.remove) ? yeemenu_ajax.i18n.remove : 'REMOVE');
                             $btn.prop('disabled', false);
-                            sessionStorage.setItem('yeemenu_note_notice', 'Note saved successfully!');
+                            sessionStorage.setItem('yeemenu_note_notice', (yeemenu_ajax.i18n && yeemenu_ajax.i18n.note_saved) ? yeemenu_ajax.i18n.note_saved : 'Note saved successfully!');
                         } else {
                             $btn.removeClass('yeemenu-btn-remove-note');
-                            $btn.find('.wc-block-components-button__text').text('SAVE');
+                            $btn.find('.wc-block-components-button__text').text((yeemenu_ajax.i18n && yeemenu_ajax.i18n.save) ? yeemenu_ajax.i18n.save : 'SAVE');
                             $btn.prop('disabled', true).css('pointer-events', 'none');
                             $form.find('#yeemenu-note-input').val('');
-                            sessionStorage.setItem('yeemenu_note_notice', 'Note removed.');
+                            sessionStorage.setItem('yeemenu_note_notice', (yeemenu_ajax.i18n && yeemenu_ajax.i18n.note_removed) ? yeemenu_ajax.i18n.note_removed : 'Note removed.');
                         }
                         var $notice = $form.closest('.wc-block-components-totals-coupon__content').find('#yeemenu-note-notice');
                         var msg = sessionStorage.getItem('yeemenu_note_notice');
@@ -983,9 +1044,8 @@
         // Checkout validation: Service Type + Time Slot must be selected
         $(document).on('click', '.yeemenu-btn-checkout', function (e) {
             var $sidebar = $(this).closest('.yeemenu-sidebar-cart, .widget_shopping_cart');
-            var $panel = $sidebar.find('.wc-block-components-panel').filter(function () {
-                return $(this).find('.wc-block-components-panel__button').text().trim().indexOf('Service Type') !== -1;
-            });
+            // Found by its class: the title is translated, so it cannot be found by the English text.
+            var $panel = $sidebar.find('.yeemenu-service-panel');
             var $panelBtn = $panel.find('.wc-block-components-panel__button');
             var $content = $panel.find('.wc-block-components-panel__content');
             var serviceType = localStorage.getItem('yeemenu_service_type') || '';
@@ -1171,14 +1231,21 @@
                         if (res.success && res.data.slots) {
                             var msgSelect = (yeemenu_ajax.i18n && yeemenu_ajax.i18n.select_time) ? yeemenu_ajax.i18n.select_time : '-- Select a time --';
                             var opts = '<option value="">' + msgSelect + '</option>';
+                            var count = 0;
+                            $resSlotSelect.html(opts);
                             $.each(res.data.slots, function (val, label) {
-                                opts += '<option value="' + val + '">' + label + '</option>';
+                                $resSlotSelect.append($('<option></option>').attr('value', val).text(label));
+                                count++;
                             });
-                            $resSlotSelect.html(opts).prop('disabled', false);
-                        } else {
-                            var msgNoSlots = (yeemenu_ajax.i18n && yeemenu_ajax.i18n.no_slots) ? yeemenu_ajax.i18n.no_slots : 'No slots available';
-                            $resSlotSelect.html('<option value="">' + msgNoSlots + '</option>').prop('disabled', true);
+                            $resSlotSelect.prop('disabled', count === 0);
+                            if (count > 0) {
+                                return;
+                            }
                         }
+                        // No slot left on that day, or the date cannot be booked (the server says why).
+                        var msgNoSlots = (res.data && res.data.message) ? res.data.message
+                            : ((yeemenu_ajax.i18n && yeemenu_ajax.i18n.no_slots) ? yeemenu_ajax.i18n.no_slots : 'No slots available');
+                        $resSlotSelect.empty().append($('<option value=""></option>').text(msgNoSlots)).prop('disabled', true);
                     }
                 });
             });
@@ -1212,10 +1279,13 @@
                         $resSubmitBtn.prop('disabled', false);
                         if (res.success) {
                             $resForm.hide();
+                            if (res.data.title) {
+                                $resSuccess.find('.yeemenu-success-title').text(res.data.title);
+                            }
                             $resSuccess.find('.yeemenu-success-message').text(res.data.message);
                             $resSuccess.fadeIn(300);
                         } else {
-                            showResNotice(res.data.message, 'error');
+                            showResNotice((res.data && res.data.message) || yeemenu_ajax.i18n.server_error, 'error');
                         }
                     },
                     error: function () {

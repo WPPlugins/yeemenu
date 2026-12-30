@@ -25,6 +25,28 @@ class Yeemenu_Reservation
     }
 
     /**
+     * "Max Party Size" setting.
+     *
+     * @return int
+     */
+    public static function get_max_party()
+    {
+        $max = absint(get_option('yeemenu_reservation_max_party', 10));
+        return $max > 0 ? $max : 10;
+    }
+
+    /**
+     * "Advance Booking (days)" setting.
+     *
+     * @return int
+     */
+    public static function get_advance_days()
+    {
+        $days = absint(get_option('yeemenu_reservation_advance_days', 14));
+        return $days > 0 ? $days : 14;
+    }
+
+    /**
      * Render the [yeemenu_reservation] shortcode.
      *
      * @param array $atts Shortcode attributes.
@@ -37,25 +59,7 @@ class Yeemenu_Reservation
         ), $atts, 'yeemenu_reservation');
 
         // Gather data for the template
-        $branches = get_option('yeemenu_store_branches', array());
-        $enabled_branches = array();
-        if (is_array($branches) && !empty($branches)) {
-            foreach ($branches as $index => $branch) {
-                $is_enabled = isset($branch['enabled']) ? wc_string_to_bool($branch['enabled']) : false;
-                if ($is_enabled && !empty($branch['name'])) {
-                    $enabled_branches['branch_' . $index] = $branch;
-                }
-            }
-        }
-        if (empty($enabled_branches)) {
-            $store_city = get_option('woocommerce_store_city', '');
-            $store_address = get_option('woocommerce_store_address', '');
-            $fallback_addr = trim($store_address . (!empty($store_city) ? ', ' . $store_city : ''));
-            $enabled_branches['main_branch'] = array(
-                'name' => __('Main Branch', 'yeemenu'),
-                'address' => $fallback_addr,
-            );
-        }
+        $enabled_branches = Yeemenu_Init::get_enabled_branches();
 
         // Get available days (which days have timings)
         $timings = get_option('yeemenu_restaurant_timings', Yeemenu_Init::get_default_restaurant_timings());
@@ -68,8 +72,11 @@ class Yeemenu_Reservation
             }
         }
 
-        $guest_max = 20;
-        $main_color = get_option('yeemenu_main_color', '#E4002B');
+        // 1.2.0: the two settings of the Reservations tab are used (they were ignored before).
+        $guest_max = self::get_max_party();
+        $date_min = gmdate('Y-m-d', Yeemenu_Init::now());
+        $date_max = gmdate('Y-m-d', Yeemenu_Init::now() + self::get_advance_days() * DAY_IN_SECONDS);
+        $main_color = sanitize_hex_color(get_option('yeemenu_main_color', '#E4002B'));
 
         ob_start();
         $template = YEEKIT_MENU_PATH . 'templates/frontend/reservation-form.php';
@@ -80,42 +87,49 @@ class Yeemenu_Reservation
     }
 
     /**
-     * AJAX: Get available time slots for a specific date.
+     * The time slots that can be booked on a date.
+     *
+     * @param string $date_str Date, Y-m-d.
+     * @return array|WP_Error slot value ("Y-m-d|HH:MM-HH:MM") => label. WP_Error for a date that cannot be booked.
      */
-    public static function ajax_get_slots_for_date()
+    public static function get_slots_for_date($date_str)
     {
-        check_ajax_referer('yeemenu-nonce', 'nonce');
-
-        $date_str = isset($_POST['date']) ? sanitize_text_field(wp_unslash($_POST['date'])) : '';
-        if (empty($date_str)) {
-            wp_send_json_error(array('message' => __('Date is required.', 'yeemenu')));
+        $date_str = (string) $date_str;
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date_str, $m) || !checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return new WP_Error('yeemenu_invalid_date', __('Invalid date format.', 'yeemenu'));
+        }
+        $timestamp = strtotime($date_str . ' 00:00:00 UTC');
+        $now = Yeemenu_Init::now();
+        $today = gmdate('Y-m-d', $now);
+        if ($date_str < $today) {
+            return new WP_Error('yeemenu_past_date', __('Please choose a date that is not in the past.', 'yeemenu'));
+        }
+        $advance_days = self::get_advance_days();
+        if ($date_str > gmdate('Y-m-d', $now + $advance_days * DAY_IN_SECONDS)) {
+            /* translators: %d: number of days */
+            return new WP_Error('yeemenu_too_far', sprintf(_n('Reservations can be made up to %d day in advance.', 'Reservations can be made up to %d days in advance.', $advance_days, 'yeemenu'), $advance_days));
         }
 
-        $timestamp = strtotime($date_str);
-        if (!$timestamp) {
-            wp_send_json_error(array('message' => __('Invalid date format.', 'yeemenu')));
-        }
-
-        $day_name = date_i18n('l', $timestamp);
+        // The timings are saved under the English day names, whatever the site language is.
+        $day_name = Yeemenu_Init::day_key($timestamp);
         $timings = get_option('yeemenu_restaurant_timings', Yeemenu_Init::get_default_restaurant_timings());
         $duration = intval(get_option('yeemenu_slot_duration', 60));
+        if ($duration < 1) {
+            $duration = 60;
+        }
         $time_format = get_option('time_format', 'H:i');
 
         $slots = array();
 
-        if (isset($timings[$day_name]) && empty($timings[$day_name]['closed'])) {
+        if (is_array($timings) && isset($timings[$day_name]) && is_array($timings[$day_name]) && empty($timings[$day_name]['closed'])) {
             $day_data = $timings[$day_name];
             $day_slots = isset($day_data['slots']) ? $day_data['slots'] : $day_data;
 
-            $is_today = (gmdate('Y-m-d', $timestamp) === gmdate('Y-m-d', current_time('timestamp')));
-            $current_minutes = 0;
-            if ($is_today) {
-                $current_minutes = intval(date_i18n('H', current_time('timestamp'))) * 60
-                    + intval(date_i18n('i', current_time('timestamp')));
-            }
+            $is_today = ($date_str === $today);
+            $current_minutes = $is_today ? Yeemenu_Init::minutes_of_day($now) : 0;
 
-            foreach ($day_slots as $slot) {
-                if (empty($slot['open']) || empty($slot['close'])) {
+            foreach ((array) $day_slots as $slot) {
+                if (!is_array($slot) || empty($slot['open']) || empty($slot['close'])) {
                     continue;
                 }
                 $open_parts = explode(':', $slot['open']);
@@ -140,7 +154,7 @@ class Yeemenu_Reservation
                         . ' – '
                         . date_i18n($time_format, mktime($end_h, $end_m, 0));
 
-                    $full_value = gmdate('Y-m-d', $timestamp) . '|' . sprintf('%02d:%02d-%02d:%02d', $start_h, $start_m, $end_h, $end_m);
+                    $full_value = $date_str . '|' . sprintf('%02d:%02d-%02d:%02d', $start_h, $start_m, $end_h, $end_m);
                     $slots[$full_value] = $time_label;
 
                     $t += $duration;
@@ -148,7 +162,185 @@ class Yeemenu_Reservation
             }
         }
 
+        return $slots;
+    }
+
+    /**
+     * AJAX: Get available time slots for a specific date.
+     */
+    public static function ajax_get_slots_for_date()
+    {
+        check_ajax_referer('yeemenu-nonce', 'nonce');
+
+        $date_str = isset($_POST['date']) ? sanitize_text_field(wp_unslash($_POST['date'])) : '';
+        if (empty($date_str)) {
+            wp_send_json_error(array('message' => __('Date is required.', 'yeemenu')));
+        }
+
+        $slots = self::get_slots_for_date($date_str);
+        if (is_wp_error($slots)) {
+            wp_send_json_error(array('message' => $slots->get_error_message()));
+        }
+
         wp_send_json_success(array('slots' => $slots));
+    }
+
+    /**
+     * Check and clean what the reservation form sent.
+     *
+     * @param array $input Raw (unslashed) values: first_name, last_name, phone, email, branch, slot, guests, notes.
+     * @return array|WP_Error Clean values, or the error(s) to show.
+     */
+    public static function validate_submission($input)
+    {
+        $get = function ($key) use ($input) {
+            return (isset($input[$key]) && is_scalar($input[$key])) ? (string) $input[$key] : '';
+        };
+        $first_name = self::clean_name($get('first_name'));
+        $last_name = self::clean_name($get('last_name'));
+        $phone = sanitize_text_field($get('phone'));
+        $email = sanitize_email($get('email'));
+        $branch = sanitize_text_field($get('branch'));
+        $slot = sanitize_text_field($get('slot'));
+        $guests = absint($get('guests'));
+        $notes = sanitize_textarea_field($get('notes'));
+        if (function_exists('mb_substr')) {
+            $notes = mb_substr($notes, 0, 500);
+        } else {
+            $notes = substr($notes, 0, 500);
+        }
+
+        $errors = array();
+        if ('' === $first_name) {
+            $errors[] = __('First name is required.', 'yeemenu');
+        }
+        if ('' === $last_name) {
+            $errors[] = __('Last name is required.', 'yeemenu');
+        }
+        // A name is a name: no links (the name is printed in the e-mails the site sends).
+        if (self::looks_like_link($first_name . ' ' . $last_name)) {
+            $errors[] = __('Please enter your name without links.', 'yeemenu');
+        }
+        if ('' === $phone) {
+            $errors[] = __('Phone number is required.', 'yeemenu');
+        } elseif (!preg_match('/^[0-9+()\-\.\/ ]{4,25}$/', $phone) || !preg_match('/[0-9]{4,}/', preg_replace('/[^0-9]/', '', $phone))) {
+            $errors[] = __('Please enter a valid phone number.', 'yeemenu');
+        }
+        if (empty($email) || !is_email($email)) {
+            $errors[] = __('A valid email address is required.', 'yeemenu');
+        }
+        // The time slot must be one the form offers for that date (opening hours, not in the past, not too far ahead).
+        $slot_ok = false;
+        if ('' === $slot) {
+            $errors[] = __('Please select a date and time slot.', 'yeemenu');
+        } else {
+            $date_part = strpos($slot, '|') !== false ? substr($slot, 0, strpos($slot, '|')) : '';
+            $slots = self::get_slots_for_date($date_part);
+            if (is_wp_error($slots)) {
+                $errors[] = $slots->get_error_message();
+            } elseif (!isset($slots[$slot])) {
+                $errors[] = __('This time slot is not available. Please choose another one.', 'yeemenu');
+            } else {
+                $slot_ok = true;
+            }
+        }
+        $max_party = self::get_max_party();
+        if ($guests < 1) {
+            $errors[] = __('Number of guests must be at least 1.', 'yeemenu');
+        } elseif ($guests > $max_party) {
+            /* translators: %d: maximum number of guests */
+            $errors[] = sprintf(__('We accept reservations for up to %d guests online. Please contact us for a larger party.', 'yeemenu'), $max_party);
+        }
+        // The location must be one of the enabled branches.
+        $branches = Yeemenu_Init::get_enabled_branches();
+        if ('' === $branch && 1 === count($branches)) {
+            $branch = (string) array_key_first($branches);
+        }
+        if (!isset($branches[$branch])) {
+            $errors[] = __('Please choose a location.', 'yeemenu');
+        }
+        if (!empty($errors)) {
+            return new WP_Error('yeemenu_reservation_invalid', implode(' ', $errors));
+        }
+        return compact('first_name', 'last_name', 'phone', 'email', 'branch', 'slot', 'guests', 'notes');
+    }
+
+    /**
+     * A person's name for the order: one line, no markup, at most 60 characters.
+     *
+     * @param string $name Raw name.
+     * @return string
+     */
+    private static function clean_name($name)
+    {
+        $name = sanitize_text_field($name);
+        $name = trim(str_replace(array('<', '>', '"', ',', ';', ':'), ' ', $name));
+        $name = preg_replace('/\s+/', ' ', $name);
+        return function_exists('mb_substr') ? mb_substr($name, 0, 60) : substr($name, 0, 60);
+    }
+
+    /**
+     * Whether a text contains something that looks like a web or e-mail address.
+     *
+     * @param string $text Text.
+     * @return bool
+     */
+    private static function looks_like_link($text)
+    {
+        return (bool) preg_match('#(https?:|www\.|//|@|\.[a-z]{2,10}(/|\s|$))#i', $text);
+    }
+
+    /**
+     * The address of the visitor, for the rate limit.
+     *
+     * @return string
+     */
+    private static function get_client_ip()
+    {
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        // Sites behind a proxy or CDN can return the real visitor address here.
+        return (string) apply_filters('yeemenu_reservation_client_ip', $ip);
+    }
+
+    /**
+     * Rate limit of the form: by default 5 reservations per 15 minutes per visitor address and 3 per hour per
+     * e-mail address. Counted with transients; a limit of 0 switches that check off.
+     *
+     * @param string $email  E-mail address of the reservation.
+     * @param bool   $record True: count this reservation. False: only check.
+     * @return bool True when the reservation may go on.
+     */
+    public static function check_rate_limit($email, $record = false)
+    {
+        $limits = wp_parse_args((array) apply_filters('yeemenu_reservation_rate_limit', array()), array(
+            'ip' => 5,
+            'ip_window' => 15 * MINUTE_IN_SECONDS,
+            'email' => 3,
+            'email_window' => HOUR_IN_SECONDS,
+        ));
+        $ip = self::get_client_ip();
+        $buckets = array();
+        if ((int) $limits['ip'] > 0 && '' !== $ip) {
+            $buckets['yeemenu_res_ip_' . md5($ip)] = array((int) $limits['ip'], (int) $limits['ip_window']);
+        }
+        if ((int) $limits['email'] > 0 && '' !== $email) {
+            $buckets['yeemenu_res_em_' . md5(strtolower($email))] = array((int) $limits['email'], (int) $limits['email_window']);
+        }
+        $now = time();
+        foreach ($buckets as $key => $rule) {
+            $data = get_transient($key);
+            if (!is_array($data) || empty($data['until']) || $data['until'] <= $now) {
+                $data = array('count' => 0, 'until' => $now + max(60, $rule[1]));
+            }
+            if ($data['count'] >= $rule[0]) {
+                return false;
+            }
+            if ($record) {
+                $data['count']++;
+                set_transient($key, $data, max(1, $data['until'] - $now));
+            }
+        }
+        return true;
     }
 
     /**
@@ -158,39 +350,23 @@ class Yeemenu_Reservation
     {
         check_ajax_referer('yeemenu-nonce', 'nonce');
 
-        // Collect and sanitize
-        $first_name = isset($_POST['first_name']) ? sanitize_text_field(wp_unslash($_POST['first_name'])) : '';
-        $last_name = isset($_POST['last_name']) ? sanitize_text_field(wp_unslash($_POST['last_name'])) : '';
-        $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $email = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
-        $branch = isset($_POST['branch']) ? sanitize_text_field(wp_unslash($_POST['branch'])) : '';
-        $slot = isset($_POST['slot']) ? sanitize_text_field(wp_unslash($_POST['slot'])) : '';
-        $guests = isset($_POST['guests']) ? absint($_POST['guests']) : 1;
-        $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
-
-        // Validate
-        $errors = array();
-        if (empty($first_name)) {
-            $errors[] = __('First name is required.', 'yeemenu');
+        // Collect, sanitize and validate
+        $data = self::validate_submission(wp_unslash($_POST)); //phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        if (is_wp_error($data)) {
+            wp_send_json_error(array('message' => $data->get_error_message()));
         }
-        if (empty($last_name)) {
-            $errors[] = __('Last name is required.', 'yeemenu');
+        // The form creates an order and sends e-mails: not more than a few per visitor.
+        if (!self::check_rate_limit($data['email'], true)) {
+            wp_send_json_error(array('message' => __('Too many reservation requests. Please try again later or contact us by phone.', 'yeemenu')));
         }
-        if (empty($phone)) {
-            $errors[] = __('Phone number is required.', 'yeemenu');
-        }
-        if (empty($email) || !is_email($email)) {
-            $errors[] = __('A valid email address is required.', 'yeemenu');
-        }
-        if (empty($slot)) {
-            $errors[] = __('Please select a date and time slot.', 'yeemenu');
-        }
-        if ($guests < 1) {
-            $errors[] = __('Number of guests must be at least 1.', 'yeemenu');
-        }
-        if (!empty($errors)) {
-            wp_send_json_error(array('message' => implode(' ', $errors)));
-        }
+        $first_name = $data['first_name'];
+        $last_name = $data['last_name'];
+        $phone = $data['phone'];
+        $email = $data['email'];
+        $branch = $data['branch'];
+        $slot = $data['slot'];
+        $guests = $data['guests'];
+        $notes = $data['notes'];
 
         // Create WooCommerce order
         $order = wc_create_order(array(
@@ -254,7 +430,8 @@ class Yeemenu_Reservation
 
         $order->update_status($initial_status, __('Reservation created.', 'yeemenu'));
 
-        // Directly trigger admin email — WC hooks are unreliable in AJAX for custom statuses
+        // Directly trigger admin email — WC hooks are unreliable in AJAX for custom statuses.
+        // (The e-mail classes send one e-mail per order and request, also when the status hook has fired too.)
         if (isset($emails['Yeemenu_Email_New_Reservation'])) {
             $emails['Yeemenu_Email_New_Reservation']->trigger($order->get_id(), $order);
         }
@@ -264,8 +441,17 @@ class Yeemenu_Reservation
             $emails['Yeemenu_Email_Reservation_Confirmed']->trigger($order->get_id(), $order);
         }
 
+        if ($initial_status === 'yee-confirmed') {
+            $title = __('Reservation Confirmed!', 'yeemenu');
+            $message = __('Your table has been reserved successfully!', 'yeemenu');
+        } else {
+            // Not confirmed yet: the restaurant still has to approve it.
+            $title = __('Reservation Request Sent', 'yeemenu');
+            $message = __('We have received your request and will confirm your table by email.', 'yeemenu');
+        }
         wp_send_json_success(array(
-            'message' => __('Your table has been reserved successfully!', 'yeemenu'),
+            'title' => $title,
+            'message' => $message,
             'order_id' => $order->get_id(),
         ));
     }

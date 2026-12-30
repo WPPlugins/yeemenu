@@ -8,6 +8,18 @@
     'use strict';
     $(document).ready(function () {
         var groupIndex = parseInt($('#yeemenu-addon-groups').data('group-count'), 10) || 0;
+        // The next free index among rows: the highest one in use + 1. (Counting the rows gave an index that
+        // was already taken after a row in the middle had been removed, and two rows then shared one name.)
+        function nextIndex($rows, key) {
+            var max = -1;
+            $rows.each(function () {
+                var value = parseInt($(this).data(key), 10);
+                if (!isNaN(value) && value > max) {
+                    max = value;
+                }
+            });
+            return max + 1;
+        }
         // Add Group
         $(document).on('click', '#yeemenu-add-group', function (e) {
             e.preventDefault();
@@ -32,7 +44,7 @@
             e.preventDefault();
             var $group = $(this).closest('.yeemenu-addon-group');
             var gIndex = $group.data('index');
-            var oIndex = $group.find('.yeemenu-addon-option').length;
+            var oIndex = nextIndex($group.find('.yeemenu-addon-option-wrapper'), 'option-index');
             if (typeof wp.template === 'undefined') {
                 return;
             }
@@ -45,7 +57,13 @@
         // Remove Option
         $(document).on('click', '.yeemenu-remove-option', function (e) {
             e.preventDefault();
-            $(this).closest('.yeemenu-addon-option').remove();
+            // The option row with its sizes.
+            var $wrapper = $(this).closest('.yeemenu-addon-option-wrapper');
+            if ($wrapper.length) {
+                $wrapper.remove();
+            } else {
+                $(this).closest('.yeemenu-addon-option').remove();
+            }
         });
         // Add Size
         $(document).on('click', '.yeemenu-add-size', function (e) {
@@ -53,8 +71,12 @@
             var $option = $(this).closest('.yeemenu-addon-option-wrapper');
             var gIndex = $option.data('group-index');
             var oIndex = $option.data('option-index');
-            var sIndex = $option.find('.yeemenu-addon-size').length;
+            var sIndex = nextIndex($option.find('.yeemenu-addon-size'), 'size-index');
+            if (typeof wp.template === 'undefined') {
+                return;
+            }
             var template = wp.template('yeemenu-addon-size');
+            $option.find('.yeemenu-addon-sizes').show();
             $option.find('.yeemenu-addon-sizes-list').append(template({
                 group_index: gIndex,
                 option_index: oIndex,
@@ -64,7 +86,11 @@
         // Remove Size
         $(document).on('click', '.yeemenu-remove-size', function (e) {
             e.preventDefault();
+            var $sizes = $(this).closest('.yeemenu-addon-sizes');
             $(this).closest('.yeemenu-addon-size').remove();
+            if ($sizes.find('.yeemenu-addon-size').length === 0) {
+                $sizes.hide();
+            }
         });
     });
 })(jQuery);

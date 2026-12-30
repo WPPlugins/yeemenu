@@ -110,6 +110,7 @@ class Yeemenu_Email_Timeslot_Reminder extends WC_Email
         }
 
         if (!$order) {
+            $this->restore_locale();
             return;
         }
 

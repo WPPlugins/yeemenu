@@ -82,20 +82,32 @@ class Yeemenu_Timeslot_Scheduler
             return;
         }
 
-        $now = current_time('timestamp');
+        $now = Yeemenu_Init::now();
         $window_start = $now;
         $window_end   = $now + ($minutes_before * 60);
 
         // Query orders that have a preorder slot and haven't been reminded yet.
         $args = array(
-            'status'     => array('wc-processing', 'wc-on-hold', 'wc-pending'),
+            // 1.2.0: confirmed table reservations too.
+            'status'     => array('wc-processing', 'wc-on-hold', 'wc-pending', 'wc-yee-confirmed'),
             'limit'      => 50,
             'meta_query' => array(
                 'relation' => 'AND',
+                // Only the orders whose slot is on the day(s) of the reminder window. Before 1.2.0 every order
+                // with a slot that never got a reminder (all the past ones) was read, 50 at a time, so newer
+                // orders were never reached.
                 array(
-                    'key'     => '_yeemenu_preorder_slot',
-                    'value'   => '',
-                    'compare' => '!=',
+                    'relation' => 'OR',
+                    array(
+                        'key'     => '_yeemenu_preorder_slot',
+                        'value'   => gmdate('Y-m-d', $window_start) . '|',
+                        'compare' => 'LIKE',
+                    ),
+                    array(
+                        'key'     => '_yeemenu_preorder_slot',
+                        'value'   => gmdate('Y-m-d', $window_end) . '|',
+                        'compare' => 'LIKE',
+                    ),
                 ),
                 array(
                     'key'     => '_yeemenu_reminder_sent',

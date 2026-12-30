@@ -10,16 +10,20 @@ if (! defined('ABSPATH')) {
     exit;
 }
 //phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
+$yeemenu_previous_product = isset($GLOBALS['product']) ? $GLOBALS['product'] : null;
 if (! empty($products)) : ?>
     <?php foreach ($products as $wc_product) : ?>
         <?php
         global $product;
+        if (! is_a($wc_product, 'WC_Product')) {
+            continue;
+        }
         $product = $wc_product;
         ?>
         <div class="yeemenu-product-card">
             <?php
-            $addons = get_post_meta($product->get_id(), '_yeemenu_addons', true);
-            $has_addons = !empty($addons) && is_array($addons);
+            $addons = Yeemenu_Init::get_product_addons($product->get_id());
+            $has_addons = !empty($addons);
             $product_id = $product->get_id();
             ?>
             <div class="yeemenu-product-image-wrap yeemenu-quickview-btn" data-product_id="<?php echo esc_attr($product_id); ?>" style="cursor:pointer;">
@@ -67,9 +71,10 @@ if (! empty($products)) : ?>
             </div>
         </div>
     <?php endforeach; ?>
-    <?php wp_reset_postdata(); ?>
 <?php else : ?>
     <p class="yeemenu-no-products"><?php esc_html_e('No items found for this category.', 'yeemenu'); ?></p>
 <?php endif;
+// Give the page its own product back (the menu can be printed on a product page).
+$GLOBALS['product'] = $yeemenu_previous_product; //phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 //phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
 ?>

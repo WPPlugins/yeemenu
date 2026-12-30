@@ -41,9 +41,9 @@ class Yeemenu_Product_Label
 
         woocommerce_wp_text_input(array(
             'id'          => '_yeemenu_addons_label',
-            'label'       => __('Label product', 'restaurant-menu'),
-            'placeholder' => __('E.g. hot, new, combo', 'restaurant-menu'),
-            'description' => __('This text will appear as a title on the product on the frontend.', 'restaurant-menu'),
+            'label'       => __('Label product', 'yeemenu'),
+            'placeholder' => __('E.g. hot, new, combo', 'yeemenu'),
+            'description' => __('This text will appear as a title on the product on the frontend.', 'yeemenu'),
             'desc_tip'    => true,
             'value'       => get_post_meta($post_id, '_yeemenu_addons_label', true),
         ));

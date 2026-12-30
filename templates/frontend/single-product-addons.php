@@ -18,7 +18,7 @@ if (! defined('ABSPATH')) {
 ?>
 <div class="yeemenu-single-product-addons yeemenu-custom-addons"
     data-product-id="<?php echo esc_attr($product->get_id()); ?>"
-    data-base-price="<?php echo esc_attr($product->get_price()); ?>">
+    data-base-price="<?php echo esc_attr(Yeemenu_Init::get_display_price($product)); ?>">
 
     <div class="yeemenu-addons-list-wrapper">
         <?php foreach ($addons as $group) : ?>
@@ -40,7 +40,7 @@ if (! defined('ABSPATH')) {
                                     <input type="<?php echo esc_attr($group['type']); ?>"
                                         name="yeemenu_addon_<?php echo esc_attr($group['id']); ?><?php echo $group['type'] === 'checkbox' ? '[]' : ''; ?>"
                                         value="<?php echo esc_attr($option['id']); ?>"
-                                        data-price="<?php echo esc_attr($option['price'] ?? 0); ?>"
+                                        data-price="<?php echo esc_attr(Yeemenu_Init::get_display_price($product, $option['price'])); ?>"
                                         data-name="<?php echo esc_attr($option['name']); ?>">
                                     <div class="yeemenu-addon-content yeemenu-radio-content">
                                         <div class="yeemenu-addon-header yeemenu-radio-header">
@@ -49,7 +49,7 @@ if (! defined('ABSPATH')) {
                                         </div>
                                         <?php if (!empty($option['price']) && $option['price'] > 0) : ?>
                                             <div class="yeemenu-addon-price yeemenu-radio-price">
-                                                +<?php echo wc_price($option['price']); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                                +<?php echo wc_price(Yeemenu_Init::get_display_price($product, $option['price'])); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
                                             </div>
                                         <?php endif; ?>
                                     </div>
@@ -66,7 +66,7 @@ if (! defined('ABSPATH')) {
                                                         type="radio"
                                                         name="yeemenu_size_<?php echo esc_attr($option['id']); ?>"
                                                         value="<?php echo esc_attr($size['id']); ?>"
-                                                        data-price="<?php echo esc_attr($size['price']); ?>"
+                                                        data-price="<?php echo esc_attr(Yeemenu_Init::get_display_price($product, $size['price'])); ?>"
                                                         data-name="<?php echo esc_attr($size['name']); ?>"
                                                         <?php echo $i === 0 ? 'checked' : ''; ?>>
                                                     <div class="yeemenu-addon-header yeemenu-radio-header yeemenu-radio-content">
@@ -75,7 +75,7 @@ if (! defined('ABSPATH')) {
                                                     </div>
                                                     <?php if (!empty($size['price']) && $size['price'] > 0) : ?>
                                                         <div class="yeemenu-size-box">
-                                                            <span class="yeemenu-size-price">+<?php echo wc_price($size['price']); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
+                                                            <span class="yeemenu-size-price">+<?php echo wc_price(Yeemenu_Init::get_display_price($product, $size['price'])); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></span>
                                                         </div>
                                                     <?php endif; ?>
                                                 </label>

@@ -4,8 +4,13 @@
  * Yeekit Menu Layout Template
  *
  * Variables passed from logic:
- * @var array    $atts     Shortcode attributes
- * @var WP_Query $products WooCommerce products query
+ * @var array        $atts                 Shortcode attributes
+ * @var WC_Product[] $products             Products of the menu
+ * @var WP_Term[]    $categories           Categories shown as tabs
+ * @var string       $active_category_slug Slug of the only category of the menu, or ''
+ * @var string       $active_category_name Its name
+ * @var bool         $show_top_selling     Whether the "Top Selling" tab is shown
+ * @var WC_Product[] $top_selling_products Its products
  */
 if (! defined('ABSPATH')) {
     exit;
@@ -16,10 +21,14 @@ if (! defined('ABSPATH')) {
     <div class="yeemenu-header">
         <?php if ($atts['enable_search'] === 'yes') : ?>
             <div class="yeemenu-search">
-                <span class="material-icons-outlined yeemenu-search-icon"><?php esc_html_e('search', 'yeemenu'); ?></span>
+                <span class="material-icons-outlined yeemenu-search-icon">search</span>
                 <input class="yeemenu-search-input" placeholder="<?php esc_attr_e('Search...', 'yeemenu'); ?>" type="text">
             </div>
+        <?php endif; ?>
         <?php
+        // The cart icon (WooCommerce Mini-Cart block) is the only cart on phones, tablets and in the Full Width
+        // layout: it is printed whether the search box is shown or not.
+        if (function_exists('render_block')) :
             $rendered_block = render_block([
                 'blockName' => 'woocommerce/mini-cart',
                 'attrs' => [
@@ -48,7 +57,7 @@ if (! defined('ABSPATH')) {
                 );
                 // Current open/closed status
                 $restaurant_status = class_exists('Yeemenu_Init') ? Yeemenu_Init::get_restaurant_status() : 'closed';
-                $today_key = date_i18n('l', current_time('timestamp')); // e.g. "Monday"
+                $today_key = Yeemenu_Init::day_key(Yeemenu_Init::now()); // always the English name ("Monday"): the timings use English keys
             ?>
                 <div class="yeemenu-empty-cart-timings">
                     <?php if (!empty($timings)) : ?>
@@ -115,12 +124,13 @@ if (! defined('ABSPATH')) {
                     </div>
                     <div class="yeemenu-categories-list">
                         <?php
-                        // Extract current active category from atts if set
-                        $active_category_slug = ! empty($atts['category']) ? sanitize_title($atts['category']) : '';
+                        // $active_category_slug is set by the shortcode: the slug of the menu's only category, or ''.
+                        $active_category_slug = isset($active_category_slug) ? $active_category_slug : '';
+                        $active_category_name = isset($active_category_name) ? $active_category_name : '';
                         ?>
                         <?php if ($show_top_selling) : ?>
                             <div class="yeemenu-category-item <?php echo empty($active_category_slug) ? 'yeemenu-category-active' : ''; ?>" data-category-slug="top-selling">
-                                <div class="yeemenu-category-icon yeemenu-category-active">
+                                <div class="yeemenu-category-icon <?php echo empty($active_category_slug) ? 'yeemenu-category-active' : ''; ?>">
                                     <span class="material-icons-outlined">local_fire_department</span>
                                 </div>
                                 <span class="yeemenu-category-name"><?php esc_html_e('Top Selling', 'yeemenu'); ?></span>
@@ -155,7 +165,7 @@ if (! defined('ABSPATH')) {
                         <?php if ($show_top_selling && empty($active_category_slug)) : ?>
                             <h3 class="yeemenu-section-title yeemenu-section-title-products"><?php esc_html_e('Top Selling', 'yeemenu'); ?></h3>
                         <?php else : ?>
-                            <h3 class="yeemenu-section-title yeemenu-section-title-products"><?php echo !empty($active_category_slug) ? esc_html($active_category_slug) : esc_html__('All Products', 'yeemenu'); ?></h3>
+                            <h3 class="yeemenu-section-title yeemenu-section-title-products"><?php echo !empty($active_category_slug) ? esc_html($active_category_name) : esc_html__('All Products', 'yeemenu'); ?></h3>
                         <?php endif; ?>
                         <div class="yeemenu-view-toggle">
                             <button class="yeemenu-view-btn yeemenu-view-grid active" data-view="grid" title="<?php esc_attr_e('Grid View', 'yeemenu'); ?>">
@@ -168,11 +178,11 @@ if (! defined('ABSPATH')) {
                     </div>
                     <?php
                     // Fetch responsive column settings
-                    $desktop = $atts['columns'];
-                    $tablet  = get_option('yeemenu_products_per_row_tablet', 3);
-                    $mobile  = get_option('yeemenu_products_per_row_mobile', 2);
+                    $desktop = max(1, absint($atts['columns']));
+                    $tablet  = max(1, absint(get_option('yeemenu_products_per_row_tablet', 3)));
+                    $mobile  = max(1, absint(get_option('yeemenu_products_per_row_mobile', 2)));
                     ?>
-                    <div class="yeemenu-products-grid" id="yeemenu-products-grid-<?php echo !empty($active_category_slug) ? esc_attr($active_category_slug) : ($show_top_selling ? 'top-selling' : 'all'); ?>" data-limit="<?php echo esc_attr($atts['limit']); ?>" style="--yeemenu-cols-desktop: <?php echo esc_attr($desktop); ?>; --yeemenu-cols-tablet: <?php echo esc_attr($tablet); ?>; --yeemenu-cols-mobile: <?php echo esc_attr($mobile); ?>;">
+                    <div class="yeemenu-products-grid" id="yeemenu-products-grid-<?php echo !empty($active_category_slug) ? esc_attr($active_category_slug) : ($show_top_selling ? 'top-selling' : 'all'); ?>" data-limit="<?php echo esc_attr($atts['limit']); ?>" data-category="<?php echo esc_attr($atts['category']); ?>" style="--yeemenu-cols-desktop: <?php echo esc_attr($desktop); ?>; --yeemenu-cols-tablet: <?php echo esc_attr($tablet); ?>; --yeemenu-cols-mobile: <?php echo esc_attr($mobile); ?>;">
                         <?php
                         // If we are showing Top Selling by default
                         if ($show_top_selling && empty($active_category_slug)) {
@@ -187,7 +197,7 @@ if (! defined('ABSPATH')) {
         <?php if ($atts['layout'] === 'right' || $atts['layout'] === 'left') : ?>
             <div class="yeemenu-desktop-sidebar wp-block-woocommerce-checkout-order-summary-block">
                 <div class="wc-block-components-checkout-order-summary__title">
-                    <p class="wc-block-components-checkout-order-summary__title-text" role="heading">Order summary</p>
+                    <p class="wc-block-components-checkout-order-summary__title-text" role="heading"><?php esc_html_e('Order summary', 'yeemenu'); ?></p>
                 </div>
                 <div class="yeemenu-sidebar-cart wc-block-components-checkout-order-summary__content">
                     <div class="wp-block-woocommerce-checkout-order-summary-cart-items-block wc-block-components-totals-wrapper">

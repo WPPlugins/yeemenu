@@ -45,6 +45,13 @@ class Yeemenu_Email_New_Reservation extends WC_Email
      */
     public function trigger($order_id, $order = false)
     {
+        // One e-mail per reservation: the status hook and the reservation form both call this in the same request.
+        static $sent = array();
+        if ($order_id && isset($sent[(int) $order_id])) {
+            return;
+        }
+        $sent[(int) $order_id] = true;
+
         $this->setup_locale();
 
         if ($order_id && !is_a($order, 'WC_Order')) {
@@ -57,7 +64,7 @@ class Yeemenu_Email_New_Reservation extends WC_Email
             $this->placeholders['{order_number}'] = $this->object->get_order_number();
         }
 
-        if ($this->is_enabled() && $this->get_recipient()) {
+        if (is_a($order, 'WC_Order') && $this->is_enabled() && $this->get_recipient()) {
             $this->send($this->get_recipient(), $this->get_subject(), $this->get_content(), $this->get_headers(), $this->get_attachments());
         }
 

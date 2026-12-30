@@ -1061,6 +1061,19 @@
     font-size: 13px;
 }
 
+/* A size of an option: the round button and the name on the left, the extra price on the right. */
+.yeemenu-addon-sizes-list-frontend .yeemenu-size-label-inner .yeemenu-radio-content {
+    justify-content: flex-start;
+    gap: 10px;
+    width: auto;
+    flex: 1;
+}
+
+.yeemenu-addon-sizes-list-frontend .yeemenu-size-box {
+    margin-left: 12px;
+    white-space: nowrap;
+}
+
 /* Hide native radio input for sizes */
 .yeemenu-size-label-inner input[type="radio"] {
     position: absolute;
@@ -1352,6 +1365,10 @@
 
 .yeemenu-branch-select {
     width: 100%;
+    height: auto;
+    min-height: 46px;
+    line-height: 1.4;
+    box-sizing: border-box;
     padding: 12px;
     border: 1px solid #cbd5e1;
     border-radius: 8px;

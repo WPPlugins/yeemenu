@@ -72,7 +72,7 @@ if (!defined('ABSPATH')) {
                 <?php
                 $first_active_set = false;
                 ?>
-                <?php if (get_option('yeemenu_enable_delivery', true)): ?>
+                <?php if (Yeemenu_Init::is_enabled('yeemenu_enable_delivery')): ?>
                     <?php $is_active = ($stored_service === 'delivery' || (!$stored_service && !$first_active_set)) ? 'active' : ''; ?>
                     <button type="button" class="yeemenu-service-tab <?php echo esc_attr($is_active); ?>"
                         data-service="delivery">
@@ -82,7 +82,7 @@ if (!defined('ABSPATH')) {
                     <?php if ($is_active)
                         $first_active_set = true; ?>
                 <?php endif; ?>
-                <?php if (get_option('yeemenu_enable_takeaway', true)): ?>
+                <?php if (Yeemenu_Init::is_enabled('yeemenu_enable_takeaway')): ?>
                     <?php $is_active = ($stored_service === 'takeaway' || (!$stored_service && !$first_active_set)) ? 'active' : ''; ?>
                     <button type="button" class="yeemenu-service-tab <?php echo esc_attr($is_active); ?>"
                         data-service="takeaway">
@@ -92,7 +92,7 @@ if (!defined('ABSPATH')) {
                     <?php if ($is_active)
                         $first_active_set = true; ?>
                 <?php endif; ?>
-                <?php if (get_option('yeemenu_enable_dinein', true)): ?>
+                <?php if (Yeemenu_Init::is_enabled('yeemenu_enable_dinein')): ?>
                     <?php $is_active = ($stored_service === 'dine_in' || (!$stored_service && !$first_active_set)) ? 'active' : ''; ?>
                     <button type="button" class="yeemenu-service-tab <?php echo esc_attr($is_active); ?>"
                         data-service="dine_in">
@@ -104,7 +104,7 @@ if (!defined('ABSPATH')) {
                 <?php endif; ?>
             </div>
             <div class="yeemenu-delivery-notice yeemenu-mb-20"
-                style="display: <?php echo ($stored_service === 'delivery' || !$stored_service) ? 'block' : 'none'; ?>;">
+                style="display: <?php echo ($stored_service === 'delivery' || (!$stored_service && Yeemenu_Init::is_enabled('yeemenu_enable_delivery'))) ? 'block' : 'none'; ?>;">
                 <div class="yeemenu-delivery-notice-inner">
                     <span class="material-icons-outlined yeemenu-delivery-notice-icon">local_shipping</span>
                     <span><?php esc_html_e('Delivery address and shipping cost will be calculated below.', 'yeemenu'); ?></span>
@@ -117,19 +117,7 @@ if (!defined('ABSPATH')) {
                     <label
                         class="yeemenu-checkout-field-label"><?php esc_html_e('Store Location', 'yeemenu'); ?></label>
                     <?php
-                    $branches = get_option('yeemenu_store_branches', array());
-                    $enabled_branches = array();
-                    if (is_array($branches)) {
-                        foreach ($branches as $idx => $br) {
-                            if (isset($br['enabled']) && $br['enabled'] === 'yes') {
-                                $val = 'branch_' . $idx;
-                                $enabled_branches[$val] = $br;
-                            }
-                        }
-                    }
-                    if (empty($enabled_branches)) {
-                        $enabled_branches['main_branch'] = array('name' => __('Main Branch', 'yeemenu'), 'address' => '');
-                    }
+                    $enabled_branches = Yeemenu_Init::get_enabled_branches();
                     ?>
                     <select id="yeemenu-checkout-branch-select"
                         class="yeemenu-cart-branch-select yeemenu-checkout-select">
@@ -182,7 +170,7 @@ if (!defined('ABSPATH')) {
                     </select>
                 </div>
                 <!-- Guest Count -->
-                <?php if (get_option('yeemenu_dinein_guest_count', 'yes') == 'yes'): ?>
+                <?php if (Yeemenu_Init::is_enabled('yeemenu_dinein_guest_count')): ?>
                     <?php $guest_display = ($stored_service === 'dine_in') ? 'block' : 'none'; ?>
                     <div class="yeemenu-guest-count-wrapper" style="display: <?php echo esc_attr($guest_display); ?>;">
                         <label

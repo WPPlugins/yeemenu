@@ -15,11 +15,20 @@
         const branchesData = yeemenuData?.branches || {};
         const [isEditing, setIsEditing] = useState(false);
         const [isSaving, setIsSaving] = useState(false);
-        // State variables for form
-        const [serviceType, setServiceType] = useState(localStorage.getItem('yeemenu_service_type') || yeemenuData?.service_type || '');
-        const [branch, setBranch] = useState(localStorage.getItem('yeemenu_branch') || yeemenuData?.branch_id || '');
-        const [slot, setSlot] = useState(localStorage.getItem('yeemenu_preorder_slot') || yeemenuData?.slot || '');
-        const [guestCount, setGuestCount] = useState(localStorage.getItem('yeemenu_guest_count') || yeemenuData?.guest_count || '1');
+        // State variables for form.
+        // The order is saved from the server session, so the session comes first; what the browser remembers
+        // (localStorage) is only a fallback, and is sent to the server below when the two differ.
+        const enabledServices = [];
+        if (settings.enable_delivery) enabledServices.push('delivery');
+        if (settings.enable_takeaway) enabledServices.push('takeaway');
+        if (settings.enable_dinein) enabledServices.push('dine_in');
+        const validService = (value) => (enabledServices.indexOf(value) !== -1 ? value : '');
+        const validSlot = (value) => (value && slotsData && Object.prototype.hasOwnProperty.call(slotsData, value) ? value : '');
+        const [serviceType, setServiceType] = useState(validService(yeemenuData?.service_type || localStorage.getItem('yeemenu_service_type') || ''));
+        const [branch, setBranch] = useState(yeemenuData?.branch_id || localStorage.getItem('yeemenu_branch') || '');
+        // A time slot that is not offered any more (it has passed) is dropped: the customer picks a new one.
+        const [slot, setSlot] = useState(validSlot(yeemenuData?.slot || localStorage.getItem('yeemenu_preorder_slot') || ''));
+        const [guestCount, setGuestCount] = useState(yeemenuData?.guest_count || localStorage.getItem('yeemenu_guest_count') || '1');
         // Validation error state for UI display
         const [formError, setFormError] = useState(null);
         // Validation Dispatchers
@@ -53,10 +62,24 @@
                 setIsEditing(true);
             }
         }, [serviceType, formError]);
+        // The panel shows a complete choice that the server does not have yet (it came from localStorage):
+        // send it once, so that the order is saved with what the customer sees.
+        useEffect(() => {
+            const serverHas = (yeemenuData?.service_type || '') === serviceType
+                && (serviceType === 'delivery' || (yeemenuData?.branch_id || '') === branch)
+                && (yeemenuData?.slot || '') === slot;
+            if (serviceType && !serverHas) {
+                syncToServer(false);
+            }
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, []);
         if (!serviceType && !isEditing) return null;
         const handleSave = () => {
             if (formError) return; // Prevent saving if there's an error
-            setIsSaving(true);
+            syncToServer(true);
+        };
+        const syncToServer = (fromButton) => {
+            if (fromButton) setIsSaving(true);
             // Save to localStorage
             localStorage.setItem('yeemenu_service_type', serviceType);
             if (serviceType === 'takeaway' || serviceType === 'dine_in') {
@@ -91,6 +114,7 @@
             })
                 .then(response => response.json())
                 .then(data => {
+                    if (!fromButton) return;
                     setIsSaving(false);
                     setIsEditing(false);
                     // Trigger WooCommerce Block cart checkout update
@@ -110,7 +134,7 @@
                     }
                 })
                 .catch(error => {
-
+                    if (!fromButton) return;
                     setIsSaving(false);
                     setIsEditing(false);
                 });
@@ -136,7 +160,7 @@
             return slotsData[s] || s;
         };
         const branchSelectOptions = () => {
-            const options = [createElement('option', { value: '', key: 'empty' }, '-- Choose a store --')];
+            const options = [createElement('option', { value: '', key: 'empty' }, labels.choose_store || '-- Choose a store --')];
             let hasEnabled = false;
             let enabledBranches = {};
             Object.keys(branchesData).forEach(idx => {
@@ -154,7 +178,7 @@
             return options;
         };
         const slotOptions = () => {
-            const options = [createElement('option', { value: '', key: 'empty' }, '-- Select a time slot --')];
+            const options = [createElement('option', { value: '', key: 'empty' }, labels.choose_slot || '-- Select a time slot --')];
             if (slotsData) {
                 Object.keys(slotsData).forEach(key => {
                     options.push(createElement('option', { value: key, key: key }, slotsData[key]));
@@ -191,7 +215,7 @@
                             'div',
                             { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
                             createElement('span', { className: 'material-icons-outlined', style: { color: '#d63638', fontSize: '20px' } }, 'info'),
-                            createElement('strong', { style: { color: '#1d2327', fontSize: '15px' } }, 'Complete Your Order Details')
+                            createElement('strong', { style: { color: '#1d2327', fontSize: '15px' } }, labels.complete || 'Complete Your Order Details')
                         )
                     ),
                     // Form Fields
@@ -207,6 +231,7 @@
                                 onChange: (e) => setServiceType(e.target.value),
                                 style: { width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #8c8f94', fontSize: '14px', background: '#fff', color: '#1d2327' }
                             },
+                            createElement('option', { value: '' }, labels.choose_service || '-- Choose a service type --'),
                             settings.enable_delivery ? createElement('option', { value: 'delivery' }, labels.delivery || 'Delivery') : null,
                             settings.enable_takeaway ? createElement('option', { value: 'takeaway' }, labels.takeaway || 'Takeaway') : null,
                             settings.enable_dinein ? createElement('option', { value: 'dine_in' }, labels.dine_in || 'Dine-In') : null
@@ -279,7 +304,7 @@
                                     disabled: isSaving,
                                     style: { padding: '8px 16px', background: 'transparent', border: '1px solid ' + settings.main_color, color: settings.main_color, borderRadius: '4px', cursor: 'pointer', fontSize: '14px', fontWeight: '500' }
                                 },
-                                'Cancel'
+                                labels.cancel || 'Cancel'
                             ),
                             createElement(
                                 'button',
@@ -289,7 +314,7 @@
                                     disabled: isSaving || !!formError,
                                     style: { padding: '8px 16px', background: (isSaving || !!formError) ? '#94a3b8' : settings.main_color, border: 'none', color: '#fff', borderRadius: '4px', cursor: (isSaving || !!formError) ? 'not-allowed' : 'pointer', fontSize: '14px', fontWeight: '500', transition: 'background 0.2s' }
                                 },
-                                isSaving ? 'Saving...' : 'Save Details'
+                                isSaving ? (labels.saving || 'Saving...') : (labels.save || 'Save Details')
                             )
                         )
                     )

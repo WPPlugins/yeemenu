@@ -491,7 +491,7 @@ if (!class_exists('Yeekit_Document_Addons')) {
 $yeekit_document_addons->set_document_link(
     array(
         "plugin" => "yeemenu/yeemenu.php",
-        "pro" => "hhttps://add-ons.org/plugin/yeemenu-restaurant-menu-for-woocommerce/",
+        "pro" => "https://add-ons.org/plugin/yeemenu-restaurant-menu-for-woocommerce/",
         "plugin_name" => "Restaurant Menu for WooCommerce",
         "document" => "https://add-ons.org/document-restaurant-menu-for-woocommerce/",
         "notice_id" => 7429

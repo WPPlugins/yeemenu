@@ -3,13 +3,13 @@
 /**
  * Plugin Name: YeeMenu - Restaurant Menu for WooCommerce
  * Description: The Ultimate Restaurant Menu Solution for WooCommerce
- * Version:     1.1.3
+ * Version:     1.2.0
  * Author:      add-ons.org
  * Requires Plugins: woocommerce
  * Author URI: https://add-ons.org/
  * Tested up to: 7.2
  * WC requires at least: 4.0
- * WC tested up to: 10.6
+ * WC tested up to: 11.4
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
@@ -18,7 +18,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 // Define constants.
-define('YEEKIT_MENU_VERSION', time());
+define('YEEKIT_MENU_VERSION', '1.2.0');
 define('YEEKIT_MENU_PATH', plugin_dir_path(__FILE__));
 define('YEEKIT_MENU_URL', plugin_dir_url(__FILE__));
 /**
@@ -52,13 +52,16 @@ final class Yeemenu_Load
         add_filter('plugin_action_links_' . plugin_basename(__FILE__), array($this, 'add_link'));
         $this->load();
         add_action('woocommerce_loaded', array($this, 'load_after'));
+        register_activation_hook(__FILE__, array('Yeemenu_Init', 'plugin_activated'));
         register_deactivation_hook(__FILE__, array($this, 'deactivate'));
         add_action('before_woocommerce_init', array($this, 'declare_hpos_compatibility'));
         require_once YEEKIT_MENU_PATH . 'yeekit/document.php';
     }
     public function load_after()
     {
-        require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-blocks.php';
+        if (interface_exists('Automattic\\WooCommerce\\Blocks\\Integrations\\IntegrationInterface')) {
+            require_once YEEKIT_MENU_PATH . 'includes/class-yeemenu-blocks.php';
+        }
     }
     public function load()
     {
@@ -76,11 +79,16 @@ final class Yeemenu_Load
                 __FILE__,
                 true
             );
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+                'cart_checkout_blocks',
+                __FILE__,
+                true
+            );
         }
     }
     public function add_link($actions)
     {
-        $actions[] = '<a href="' . esc_url(get_admin_url(null, 'admin.php?page=wc-settings&tab=yeemnu&section=display')) . '">' . esc_html__("Settings", 'yeemenu') . '</a>';
+        $actions[] = '<a href="' . esc_url(get_admin_url(null, 'admin.php?page=wc-settings&tab=yeemenu&section=display')) . '">' . esc_html__("Settings", 'yeemenu') . '</a>';
         $actions[] = '<a href="https://woocommerce.com/document/restaurant-menu/">' . esc_html__("Documentation", 'yeemenu') . '</a>';
         return $actions;
     }
@@ -133,10 +141,7 @@ final class Yeemenu_Load
     }
     public function deactivate()
     {
-        $timestamp = wp_next_scheduled("yeemenu_check_timeslot_reminders");
-        if ($timestamp) {
-            wp_unschedule_event($timestamp, "yeemenu_every_five_minutes");
-        }
+        wp_clear_scheduled_hook('yeemenu_check_timeslot_reminders');
     }
 }
 // Instantiate the plugin.

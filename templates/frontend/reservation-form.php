@@ -18,10 +18,12 @@ $current_user = wp_get_current_user();
 $user_first = $current_user->ID ? $current_user->first_name : '';
 $user_last  = $current_user->ID ? $current_user->last_name : '';
 $user_email = $current_user->ID ? $current_user->user_email : '';
-$user_phone = $current_user->ID ? $current_user->user_phone : '';
+$user_phone = $current_user->ID ? (string) get_user_meta($current_user->ID, 'billing_phone', true) : '';
+$date_min = isset($date_min) ? $date_min : gmdate('Y-m-d', Yeemenu_Init::now());
+$date_max = isset($date_max) ? $date_max : '';
 $branch_count = count($enabled_branches);
 ?>
-<div class="yeemenu-reservation-wrapper" data-available-days='<?php echo wp_json_encode($available_days); ?>'>
+<div class="yeemenu-reservation-wrapper" data-available-days="<?php echo esc_attr(wp_json_encode($available_days)); ?>">
     <div class="yeemenu-reservation-card">
         <form id="yeemenu-reservation-form" class="yeemenu-reservation-form" novalidate>
             <?php wp_nonce_field('yeemenu-nonce', 'yeemenu_reservation_nonce'); ?>
@@ -94,7 +96,7 @@ $branch_count = count($enabled_branches);
                         <?php esc_html_e('Date', 'yeemenu'); ?>
                     </label>
                     <input type="date" id="yeemenu-res-date" name="date" required
-                        min="<?php echo esc_attr(gmdate('Y-m-d', current_time('timestamp'))); ?>">
+                        min="<?php echo esc_attr($date_min); ?>" max="<?php echo esc_attr($date_max); ?>">
                 </div>
                 <div class="yeemenu-field-group yeemenu-field-half">
                     <label for="yeemenu-res-slot">
@@ -112,7 +114,7 @@ $branch_count = count($enabled_branches);
                 </label>
                 <div class="yeemenu-res-guest-controls" data-guest-max="<?php echo intval($guest_max); ?>">
                     <button type="button" class="yeemenu-res-guest-btn" data-action="minus">−</button>
-                    <input type="number" id="yeemenu-res-guests" name="guests" value="2" min="1" max="<?php echo esc_attr($guest_max); ?>" readonly>
+                    <input type="number" id="yeemenu-res-guests" name="guests" value="<?php echo esc_attr(min(2, intval($guest_max))); ?>" min="1" max="<?php echo esc_attr($guest_max); ?>" readonly>
                     <button type="button" class="yeemenu-res-guest-btn" data-action="plus">+</button>
                 </div>
             </div>
@@ -122,7 +124,7 @@ $branch_count = count($enabled_branches);
                     <label for="yeemenu-res-first-name">
                         <?php esc_html_e('First Name', 'yeemenu'); ?>
                     </label>
-                    <input type="text" id="yeemenu-res-first-name" name="first_name" required
+                    <input type="text" id="yeemenu-res-first-name" name="first_name" required maxlength="60"
                         value="<?php echo esc_attr($user_first); ?>"
                         placeholder="<?php esc_attr_e('John', 'yeemenu'); ?>">
                 </div>
@@ -130,7 +132,7 @@ $branch_count = count($enabled_branches);
                     <label for="yeemenu-res-last-name">
                         <?php esc_html_e('Last Name', 'yeemenu'); ?>
                     </label>
-                    <input type="text" id="yeemenu-res-last-name" name="last_name" required
+                    <input type="text" id="yeemenu-res-last-name" name="last_name" required maxlength="60"
                         value="<?php echo esc_attr($user_last); ?>"
                         placeholder="<?php esc_attr_e('Doe', 'yeemenu'); ?>">
                 </div>
@@ -140,7 +142,7 @@ $branch_count = count($enabled_branches);
                     <label for="yeemenu-res-phone">
                         <?php esc_html_e('Phone', 'yeemenu'); ?>
                     </label>
-                    <input type="tel" id="yeemenu-res-phone" name="phone" required
+                    <input type="tel" id="yeemenu-res-phone" name="phone" required maxlength="25"
                         value="<?php echo esc_attr($user_phone); ?>"
                         placeholder="<?php esc_attr_e('+1 234 567 890', 'yeemenu'); ?>">
                 </div>
@@ -158,7 +160,7 @@ $branch_count = count($enabled_branches);
                 <label for="yeemenu-res-notes">
                     <?php esc_html_e('Special Requests', 'yeemenu'); ?> <span class="yeemenu-optional">(<?php esc_html_e('optional', 'yeemenu'); ?>)</span>
                 </label>
-                <textarea id="yeemenu-res-notes" name="notes" rows="3"
+                <textarea id="yeemenu-res-notes" name="notes" rows="3" maxlength="500"
                     placeholder="<?php esc_attr_e('Allergies, birthday celebration, high chair needed...', 'yeemenu'); ?>"></textarea>
             </div>
             <!-- Notices -->
@@ -177,7 +179,7 @@ $branch_count = count($enabled_branches);
             <div class="yeemenu-success-icon-wrap">
                 <span class="material-icons-outlined yeemenu-success-icon">check_circle</span>
             </div>
-            <h3><?php esc_html_e('Reservation Confirmed!', 'yeemenu'); ?></h3>
+            <h3 class="yeemenu-success-title"><?php esc_html_e('Reservation Confirmed!', 'yeemenu'); ?></h3>
             <p class="yeemenu-success-message"></p>
             <button type="button" class="yeemenu-reservation-new-btn">
                 <span class="material-icons-outlined">add</span>

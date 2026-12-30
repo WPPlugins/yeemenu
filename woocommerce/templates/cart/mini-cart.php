@@ -115,7 +115,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 				}
 				do_action('woocommerce_mini_cart_contents');
 				?>
-				<?php if (get_option('yeemenu_enable_tip', true)) : ?>
+				<?php if (Yeemenu_Init::is_enabled('yeemenu_enable_tip')) : ?>
 					<div class="wp-block-woocommerce-checkout-order-summary-coupon-form-block wc-block-components-totals-wrapper yeemnu-block ">
 						<div role="heading" aria-level="2" class="wc-block-components-totals-coupon wc-block-components-panel">
 							<div aria-expanded="false" class="wc-block-components-panel__button" tabindex="0" role="button">
@@ -170,7 +170,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 					</div>
 				<?php endif; ?>
 				<div class="wp-block-woocommerce-checkout-order-summary-coupon-form-block wc-block-components-totals-wrapper yeemnu-block ">
-					<div role="heading" aria-level="2" class="wc-block-components-totals-coupon wc-block-components-panel">
+					<div role="heading" aria-level="2" class="wc-block-components-totals-coupon wc-block-components-panel yeemenu-service-panel">
 						<div aria-expanded="true" class="wc-block-components-panel__button" tabindex="0" role="button">
 							<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" aria-hidden="true" class="wc-block-components-panel__button-icon" focusable="false">
 								<path d="M6.5 12.4L12 8l5.5 4.4-.9 1.2L12 10l-4.5 3.6-1-1.2z"></path>
@@ -189,7 +189,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 											$stored_slot    = (WC()->session) ? WC()->session->get('yeemenu_preorder_slot') : '';
 											$stored_guests  = (WC()->session) ? (WC()->session->get('yeemenu_guest_count') ?: '1') : '1';
 											?>
-											<?php if (get_option('yeemenu_enable_delivery', true)) : ?>
+											<?php if (Yeemenu_Init::is_enabled('yeemenu_enable_delivery')) : ?>
 												<?php $is_active = ($stored_service === 'delivery' || (empty($stored_service) && !$first_active_set)) ? 'active' : ''; ?>
 												<button class="yeemenu-service-tab yeemenu-service-tab-btn <?php echo esc_attr($is_active); ?>" data-service="delivery">
 													<span class="material-icons-outlined yeemenu-service-tab-icon">two_wheeler</span>
@@ -197,7 +197,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 												</button>
 												<?php if ($is_active) $first_active_set = true; ?>
 											<?php endif; ?>
-											<?php if (get_option('yeemenu_enable_takeaway', true)) : ?>
+											<?php if (Yeemenu_Init::is_enabled('yeemenu_enable_takeaway')) : ?>
 												<?php $is_active = ($stored_service === 'takeaway' || (empty($stored_service) && !$first_active_set)) ? 'active' : ''; ?>
 												<button class="yeemenu-service-tab yeemenu-service-tab-btn <?php echo esc_attr($is_active); ?>" data-service="takeaway">
 													<span class="material-icons-outlined yeemenu-service-tab-icon">shopping_bag</span>
@@ -205,7 +205,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 												</button>
 												<?php if ($is_active) $first_active_set = true; ?>
 											<?php endif; ?>
-											<?php if (get_option('yeemenu_enable_dinein', true)) : ?>
+											<?php if (Yeemenu_Init::is_enabled('yeemenu_enable_dinein')) : ?>
 												<?php $is_active = ($stored_service === 'dine_in' || (empty($stored_service) && !$first_active_set)) ? 'active' : ''; ?>
 												<button class="yeemenu-service-tab yeemenu-service-tab-btn <?php echo esc_attr($is_active); ?>" data-service="dine_in">
 													<span class="material-icons-outlined yeemenu-service-tab-icon">restaurant</span>
@@ -215,7 +215,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 											<?php endif; ?>
 										</div>
 										<!-- Delivery notice: shown only when Delivery tab is active -->
-										<div class="yeemenu-delivery-notice yeemenu-delivery-notice-box" style="<?php echo ($stored_service === 'delivery' || empty($stored_service)) ? 'display: block;' : 'display: none;'; ?>">
+										<div class="yeemenu-delivery-notice yeemenu-delivery-notice-box" style="<?php echo ($stored_service === 'delivery' || (empty($stored_service) && Yeemenu_Init::is_enabled('yeemenu_enable_delivery'))) ? 'display: block;' : 'display: none;'; ?>">
 											<div class="yeemenu-delivery-notice-inner">
 												<span class="material-icons-outlined yeemenu-delivery-notice-icon">local_shipping</span>
 												<span><?php esc_html_e('Delivery address and shipping cost will be calculated at checkout.', 'yeemenu'); ?></span>
@@ -350,7 +350,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 												<?php endif; ?>
 											</div>
 											<?php
-											if (get_option('yeemenu_dinein_guest_count', "yes") == "yes") : ?>
+											if (Yeemenu_Init::is_enabled('yeemenu_dinein_guest_count')) : ?>
 												<div class="yeemenu-guest-count-wrapper" style="<?php echo ($stored_service === 'dine_in') ? 'display: block;' : 'display: none;'; ?>">
 													<label for="yeemenu-guest-count" class="yeemenu-guest-count-label">
 														<span class="material-icons-outlined yeemenu-cart-slot-icon">groups</span>
@@ -380,7 +380,7 @@ do_action('woocommerce_before_mini_cart'); ?>
 						</div>
 					</div>
 				</div>
-				<?php if (get_option('yeemenu_enable_order_notes', true)) : ?>
+				<?php if (Yeemenu_Init::is_enabled('yeemenu_enable_order_notes')) : ?>
 					<?php $current_note = (WC()->session && WC()->session->get('yeemenu_order_note')) ? WC()->session->get('yeemenu_order_note') : ''; ?>
 					<div class="wp-block-woocommerce-checkout-order-summary-coupon-form-block wc-block-components-totals-wrapper yeemnu-block ">
 						<div role="heading" aria-level="2" class="wc-block-components-totals-coupon wc-block-components-panel">
@@ -446,11 +446,13 @@ do_action('woocommerce_before_mini_cart'); ?>
 	);
 	// Current open/closed status
 	$restaurant_status = class_exists('Yeemenu_Init') ? Yeemenu_Init::get_restaurant_status() : 'closed';
-	$today_key   = date_i18n('l', current_time('timestamp')); // e.g. "Monday"
+	$today_key   = Yeemenu_Init::day_key(Yeemenu_Init::now()); // always the English name ("Monday"): the timings use English keys
 	?>
 	<div class="yeemenu-empty-cart-timings">
 		<p class="yeemenu-cart-empty-msg"><?php esc_html_e('Your cart is empty.', 'yeemenu'); ?></p>
-		<?php if (!empty($timings)) : ?>
+		<?php
+		// "Show Restaurant Timings" (Shortcode Display settings) also switches the hours of the empty cart sidebar.
+		if (!empty($timings) && Yeemenu_Init::is_enabled('yeemenu_show_timings')) : ?>
 			<div class="yeemenu-timings-card">
 				<div class="yeemenu-timings-header">
 					<h4 class="yeemenu-timings-title">

@@ -416,7 +416,8 @@
 }
 
 #yeemenu-admin-display-box {
-    padding: 20px;
+    /* room for the "Edit Choice" button, which stands in the top right corner */
+    padding: 50px 20px 20px;
     background: #fdfdfd;
     border: 1px solid #ccd0d4;
     border-top: 4px solid #E4002B;
@@ -633,6 +634,7 @@
 
 .yeemenu-addon-group-header {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
     margin-bottom: 20px;
@@ -641,7 +643,8 @@
 }
 
 .yeemenu-addon-group-header input[type="text"] {
-    flex-grow: 1;
+    flex: 1 1 160px;
+    min-width: 0;
     font-weight: 600;
     font-size: 15px !important;
     background: #f8fafc !important;
@@ -692,6 +695,7 @@
     font-weight: 500;
     font-size: 13px;
     box-shadow: none !important;
+    white-space: nowrap;
 }
 
 .yeemenu-remove-group:hover {

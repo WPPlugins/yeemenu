@@ -23,7 +23,9 @@ if (! defined('ABSPATH')) {
     </div>
 </div>
 
-<?php if (get_option('yeemenu_enable_service_modal', true)) : ?>
+<?php
+$yeemenu_service_types = Yeemenu_Init::get_enabled_service_types();
+if (Yeemenu_Init::is_enabled('yeemenu_enable_service_modal') && !empty($yeemenu_service_types)) : ?>
     <!-- Service Type Selection Modal -->
     <div class="yeemenu-service-overlay" id="yeemenu-service-overlay" style="display: none;"></div>
     <div class="yeemenu-service-modal" id="yeemenu-service-modal" style="display: none;">
@@ -36,42 +38,33 @@ if (! defined('ABSPATH')) {
                 <?php
                 $stored_service = (WC()->session) ? WC()->session->get('yeemenu_service_type') : '';
                 $stored_branch  = (WC()->session) ? WC()->session->get('yeemenu_branch') : '';
-                $active_tab = !empty($stored_service) ? $stored_service : 'delivery';
+                // Only the service types that are switched on; the first one is preselected.
+                $active_tab = in_array($stored_service, $yeemenu_service_types, true) ? $stored_service : $yeemenu_service_types[0];
                 ?>
-                <button class="yeemenu-service-tab <?php echo ($active_tab === 'delivery') ? 'active' : ''; ?>" data-service="delivery">
-                    <span class="material-icons-outlined">two_wheeler</span>
-                    <span><?php esc_html_e('Delivery', 'yeemenu'); ?></span>
-                </button>
-                <button class="yeemenu-service-tab <?php echo ($active_tab === 'takeaway') ? 'active' : ''; ?>" data-service="takeaway">
-                    <span class="material-icons-outlined">shopping_bag</span>
-                    <span><?php esc_html_e('Takeaway', 'yeemenu'); ?></span>
-                </button>
-                <button class="yeemenu-service-tab <?php echo ($active_tab === 'dine_in') ? 'active' : ''; ?>" data-service="dine_in">
-                    <span class="material-icons-outlined">restaurant</span>
-                    <span><?php esc_html_e('Dine-In', 'yeemenu'); ?></span>
-                </button>
+                <?php if (in_array('delivery', $yeemenu_service_types, true)) : ?>
+                    <button type="button" class="yeemenu-service-tab <?php echo ($active_tab === 'delivery') ? 'active' : ''; ?>" data-service="delivery">
+                        <span class="material-icons-outlined">two_wheeler</span>
+                        <span><?php esc_html_e('Delivery', 'yeemenu'); ?></span>
+                    </button>
+                <?php endif; ?>
+                <?php if (in_array('takeaway', $yeemenu_service_types, true)) : ?>
+                    <button type="button" class="yeemenu-service-tab <?php echo ($active_tab === 'takeaway') ? 'active' : ''; ?>" data-service="takeaway">
+                        <span class="material-icons-outlined">shopping_bag</span>
+                        <span><?php esc_html_e('Takeaway', 'yeemenu'); ?></span>
+                    </button>
+                <?php endif; ?>
+                <?php if (in_array('dine_in', $yeemenu_service_types, true)) : ?>
+                    <button type="button" class="yeemenu-service-tab <?php echo ($active_tab === 'dine_in') ? 'active' : ''; ?>" data-service="dine_in">
+                        <span class="material-icons-outlined">restaurant</span>
+                        <span><?php esc_html_e('Dine-In', 'yeemenu'); ?></span>
+                    </button>
+                <?php endif; ?>
             </div>
             <div class="yeemenu-service-branch" style="<?php echo ($active_tab === 'takeaway' || $active_tab === 'dine_in') ? 'display: block;' : 'display: none;'; ?>">
                 <label for="yeemenu-branch-select"><?php esc_html_e('Select Store', 'yeemenu'); ?></label>
                 <select id="yeemenu-branch-select" class="yeemenu-branch-select">
                     <?php
-                    $branches = get_option('yeemenu_store_branches', array());
-                    $enabled_branches = array();
-                    if (is_array($branches) && !empty($branches)) {
-                        foreach ($branches as $index => $branch) {
-                            $is_enabled = isset($branch['enabled']) ? wc_string_to_bool($branch['enabled']) : false;
-                            if ($is_enabled && !empty($branch['name'])) {
-                                $enabled_branches['branch_' . $index] = $branch;
-                            }
-                        }
-                    }
-                    if (empty($enabled_branches)) {
-                        $store_city = get_option('woocommerce_store_city', '');
-                        $store_address = get_option('woocommerce_store_address', '');
-                        $fallback_name = trim($store_address . (!empty($store_city) ? ', ' . $store_city : ''));
-                        $fallback_name = !empty($fallback_name) ? $fallback_name : esc_html__('Main Branch', 'yeemenu');
-                        $enabled_branches['main_branch'] = array('name' => $fallback_name, 'address' => $store_address);
-                    }
+                    $enabled_branches = Yeemenu_Init::get_enabled_branches();
 
                     // If no branch is stored, pick the first one as default
                     if (empty($stored_branch) && !empty($enabled_branches)) {
